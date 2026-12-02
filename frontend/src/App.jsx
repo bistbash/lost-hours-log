@@ -630,9 +630,10 @@ function EntryForm({ names, settings, reasonsList, onAdd, accent, existingEntrie
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const substitutes = useMemo(() => substituteOptions(settings, form.name), [settings, form.name]);
 
+  // Only the same lesson: a teacher can lose the same subject in other grades or classes on the same day.
   const findDuplicate = (f) =>
     (existingEntries || []).find(
-      (e) => e.name === f.name && e.date === f.date && e.subject === f.subject
+      (e) => e.name === f.name && e.date === f.date && e.subject === f.subject && e.grade === f.grade && String(e.parallel) === String(f.parallel)
     );
 
   const findHoliday = (dateStr, gradeVal) =>
@@ -702,7 +703,7 @@ function EntryForm({ names, settings, reasonsList, onAdd, accent, existingEntrie
       {duplicateOf && (
         <div className="thc-confirm-box thc-dup-box">
           <p>
-            <AlertTriangle size={15} style={{ verticalAlign: "-2px" }} /> נמצאה רשומה דומה: <b>{duplicateOf.name}</b>, {duplicateOf.subject}, בתאריך {duplicateOf.date} ({duplicateOf.hours} שעות, סיבה: {duplicateOf.reason || "—"}).
+            <AlertTriangle size={15} style={{ verticalAlign: "-2px" }} /> כבר קיימת רשומה לאותו שיעור: <b>{duplicateOf.name}</b>, {duplicateOf.subject}, כיתה {[duplicateOf.grade, duplicateOf.parallel].filter(Boolean).join(" ")}, בתאריך {duplicateOf.date} ({duplicateOf.hours} שעות, סיבה: {duplicateOf.reason || "—"}).
             ייתכן שזו הזנה כפולה בטעות.
           </p>
           <div className="thc-confirm-actions">

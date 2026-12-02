@@ -65,7 +65,7 @@
 .thc-root .thc-people-list { position: sticky; top: 76px; padding: 14px; display: flex; flex-direction: column; gap: 10px; height: calc(100vh - 92px); min-height: 420px; }
 @media (max-width: 900px) { .thc-root .thc-people-list { position: static; height: 460px; } }
 .thc-people-search { position: relative; display: flex; align-items: center; }
-.thc-people-search svg { position: absolute; right: 10px; color: var(--ink-soft); }
+.thc-people-search > svg { position: absolute; right: 10px; color: var(--ink-soft); }
 .thc-people-search input {
   width: 100%; font-family: 'Assistant', sans-serif; font-size: 14px; padding: 9px 32px 9px 30px;
   border: 1px solid var(--line); border-radius: 8px;
