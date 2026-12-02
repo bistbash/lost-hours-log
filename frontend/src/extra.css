@@ -579,3 +579,10 @@ html, body { margin: 0; background: #EEF2F7; }
 @media (max-width: 640px) { .thc-edit-panel { padding: 12px; } .thc-edit-panel .thc-field { flex-basis: 120px; } }
 /* Long notes and reasons wrap instead of pushing the last columns out of view. */
 .thc-root .thc-entries tbody .thc-comment, .thc-root .thc-entries tbody .thc-reason { white-space: normal; min-width: 110px; }
+
+/* Person card: move someone who changed role to the other list */
+.thc-move-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.thc-root .thc-move-box { margin: 0 0 14px; }
+.thc-move-done { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #E7F5EF; color: #1E6B4F; font-size: 14px; font-weight: 600; }
+.thc-root .thc-confirm-box.thc-move-box { background: #EEF4FB; border-color: #B9CDE4; }
+.thc-root .thc-move-box p { color: var(--ink); }

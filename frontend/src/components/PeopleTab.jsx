@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, Download, Search, X } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Download, Search, X } from "lucide-react";
 import { BarList, Kpi, RangeBar, axisTick, legendStyle, numTick, tooltipStyle } from "./ui.jsx";
 import {
   DAY_NAMES, byClass, byWeekday, fmt, groupHours, inRange, matchNames, monthKey, monthKeyLabel, monthsSpan, people, pct, searchKey, substitutes, sumHours,
@@ -26,12 +26,13 @@ function exportPersonCSV(name, entries) {
  * One person at a time: a searchable, alphabetically indexed list of every teacher / instructor (including
  * those with no lost hours), and the selected person's profile compared with the rest of the staff.
  */
-export default function PeopleTab({ teacherEntries, instructorEntries, settings, focus, alertThreshold }) {
+export default function PeopleTab({ teacherEntries, instructorEntries, settings, focus, alertThreshold, onMovePerson }) {
   const [kind, setKind] = useState(focus?.kind || "teachers");
   const [selected, setSelected] = useState(focus?.name || "");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("hours");
   const [range, setRange] = useState({ from: "", to: "" });
+  const [moved, setMoved] = useState(null); // { name, kind, count }: the last move, shown on that card
   const listRef = useRef(null);
 
   useEffect(() => {
@@ -152,11 +153,75 @@ export default function PeopleTab({ teacherEntries, instructorEntries, settings,
 
         <section className="thc-people-profile">
           {selected ? (
-            <Profile name={selected} all={all} scoped={scoped} fills={fills} ranked={ranked} totalScoped={totalScoped} alertThreshold={alertThreshold} kindLabel={kind === "teachers" ? "המורים" : "המדריכים"} />
+            <>
+              {moved && moved.name === selected && moved.kind === kind && (
+                <p className="thc-move-done" role="status">{selected} הועבר/ה {KIND_WORDS[kind].to} עם {moved.count === 1 ? "רשומה אחת" : `${moved.count} רשומות`}.</p>
+              )}
+              {onMovePerson && (
+                <MovePerson
+                  key={`${kind}:${selected}`}
+                  name={selected}
+                  kind={kind}
+                  entries={all.filter((e) => e.name === selected)}
+                  onMove={async () => {
+                    const res = await onMovePerson(kind, selected);
+                    if (res) {
+                      const to = kind === "teachers" ? "instructors" : "teachers";
+                      setMoved({ name: selected, kind: to, count: res.moved });
+                      setKind(to);
+                    }
+                    return res;
+                  }}
+                />
+              )}
+              <Profile name={selected} all={all} scoped={scoped} fills={fills} ranked={ranked} totalScoped={totalScoped} alertThreshold={alertThreshold} kindLabel={kind === "teachers" ? "המורים" : "המדריכים"} />
+            </>
           ) : (
             <div className="thc-card"><p className="thc-empty">בחרו איש צוות מהרשימה (אפשר להקליד שם, או לקפוץ לאות) כדי לראות את הכרטיס האישי.</p></div>
           )}
         </section>
+      </div>
+    </div>
+  );
+}
+
+const KIND_WORDS = {
+  teachers: { list: "המורים", to: "למורים", from: "מהמורים" },
+  instructors: { list: "המדריכים", to: "למדריכים", from: "מהמדריכים" },
+};
+
+/** Moves someone who changed role (an instructor who became a teacher, or back), with all their records. */
+function MovePerson({ name, kind, entries, onMove }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const to = kind === "teachers" ? "instructors" : "teachers";
+  const hours = sumHours(entries);
+  const what = entries.length === 0
+    ? "אין לו/ה רשומות, אז רק השם יעבור"
+    : `${entries.length === 1 ? "רשומה אחת" : `${entries.length} רשומות`} (${hours === 1 ? "שעה אחת" : `${fmt(hours)} שעות`}, מכל התאריכים) יעברו לרשומות ${KIND_WORDS[to].list}`;
+  if (!open) {
+    return (
+      <div className="thc-move-bar">
+        <button type="button" className="thc-ghost-btn" onClick={() => setOpen(true)}>
+          <ArrowLeftRight size={14} /> העברה {KIND_WORDS[to].to}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="thc-confirm-box thc-move-box">
+      <p>
+        להעביר את <b>{name}</b> {KIND_WORDS[kind].from} {KIND_WORDS[to].to}? {what}, והשם יעבור לרשימת {KIND_WORDS[to].list} וגם בצוותים.
+        מילויי מקום שלו/ה נשארים כמו שהם. אפשר להחזיר בכל רגע באותו כפתור.
+      </p>
+      <div className="thc-confirm-actions">
+        <button type="button" className="thc-primary-btn" disabled={busy} onClick={async () => {
+          setBusy(true);
+          const res = await onMove();
+          setBusy(false);
+          if (!res) setOpen(false);
+        }}>{busy ? "מעביר..." : `העברה ${KIND_WORDS[to].to}`}</button>
+        <button type="button" className="thc-ghost-btn" disabled={busy} onClick={() => setOpen(false)}>ביטול</button>
       </div>
     </div>
   );

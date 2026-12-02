@@ -5,7 +5,7 @@ import {
   LayoutDashboard, AlertTriangle, CloudDownload, Clock, TrendingUp, Flag, CalendarDays, Archive as ArchiveIcon, UserSearch, UsersRound
 } from "lucide-react";
 import * as XLSX from "xlsx";
-import { archiveOps, entryOps, fetchState, fetchVersion, patchSettings, renamePerson, saveLastExport } from "./lib/api.js";
+import { archiveOps, entryOps, fetchState, fetchVersion, movePerson, patchSettings, renamePerson, saveLastExport } from "./lib/api.js";
 import { DAY_COLORS, MONTH_COLORS, fmt, inRange, people as peopleOf, pct, searchKey, substitutes, sumHours } from "./lib/stats.js";
 import { downloadBackup } from "./lib/backupReport.js";
 import BackupDialog from "./components/BackupDialog.jsx";
@@ -1639,6 +1639,13 @@ export default function App() {
     return res;
   }, [write, reload]);
 
+  /** Moves a person and their records to the other list on the server, then reloads both lists. */
+  const handleMovePerson = useCallback(async (kind, name) => {
+    const res = await write(() => movePerson(kind, name));
+    if (res) await reload();
+    return res;
+  }, [write, reload]);
+
   const handleCreateArchive = useCallback((label) => {
     const snapshot = {
       id: uid(),
@@ -2353,7 +2360,7 @@ export default function App() {
               <ReportsTab teacherEntries={teacherEntries} instructorEntries={instructorEntries} settings={settings} onPickPerson={(name) => pickPerson(name)} />
             )}
             {activeTab === "people" && (
-              <PeopleTab teacherEntries={teacherEntries} instructorEntries={instructorEntries} settings={settings} focus={personFocus} alertThreshold={settings.alertThreshold} />
+              <PeopleTab teacherEntries={teacherEntries} instructorEntries={instructorEntries} settings={settings} focus={personFocus} alertThreshold={settings.alertThreshold} onMovePerson={role === "manager" ? undefined : handleMovePerson} />
             )}
             {activeTab === "teams" && (
               <TeamsTab

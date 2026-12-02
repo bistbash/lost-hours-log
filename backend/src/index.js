@@ -8,6 +8,7 @@ import {
   getStorageValue,
   getVersion,
   mergeSettings,
+  movePerson,
   pingDb,
   renamePerson,
   setStorageValue,
@@ -124,6 +125,12 @@ app.post("/api/people/:kind/rename", requireDb, route(async (req, res) => {
   if (!key) throw new HttpError(404, "unknown list");
   const { from, to } = req.body || {};
   res.json(await renamePerson(key, NAMES_KIND[req.params.kind], req.params.kind, from, to));
+}));
+
+/** Body: { name }. Moves that person, with their records, from this list to the other one. */
+app.post("/api/people/:kind/move", requireDb, route(async (req, res) => {
+  if (!ENTRY_KIND[req.params.kind]) throw new HttpError(404, "unknown list");
+  res.json(await movePerson(req.params.kind, (req.body || {}).name));
 }));
 
 /** Body: { add?: Archive[], remove?: id[] }. */

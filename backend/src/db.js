@@ -337,6 +337,52 @@ export async function renamePerson(entriesKey, namesKey, teamKey, rawFrom, rawTo
   });
 }
 
+/**
+ * Moves a person from one list to the other (an instructor who became a teacher, or back):
+ * their records, their name in the lists and their place in the teams, all in one transaction.
+ * `fromKind` is "teachers" or "instructors". Substitutes are stored by name, so they stay as they are.
+ */
+export async function movePerson(fromKind, rawName) {
+  const name = String(rawName ?? "");
+  if (!name) throw badRequest("חסר שם");
+  const toKind = fromKind === "teachers" ? "instructors" : "teachers";
+  const entriesKey = { teachers: "th-entries-teachers", instructors: "th-entries-instructors" };
+  const namesKey = { teachers: "teacherNames", instructors: "instructorNames" };
+  return withLockedKeys({ [entriesKey[fromKind]]: [], [entriesKey[toKind]]: [], "th-settings": {} }, (current) => {
+    const settings = current["th-settings"] && typeof current["th-settings"] === "object" && !Array.isArray(current["th-settings"]) ? current["th-settings"] : {};
+    const list = (v) => (Array.isArray(v) ? v : []);
+    const fromEntries = list(current[entriesKey[fromKind]]);
+    const toEntries = list(current[entriesKey[toKind]]);
+    const fromNames = list(settings[namesKey[fromKind]]);
+    const toNames = list(settings[namesKey[toKind]]);
+    const moving = fromEntries.filter((e) => e.name === name);
+    if (!moving.length && !fromNames.includes(name)) throw badRequest(`השם "${name}" לא נמצא. רעננו את הדף ונסו שוב.`);
+    const now = Date.now();
+    const taken = new Set(toEntries.map((e) => String(e.id)));
+    const moved = moving.map((e) => ({ ...e, id: taken.has(String(e.id)) ? newId() : e.id, updatedAt: now }));
+    const nextSettings = {
+      ...settings,
+      [namesKey[fromKind]]: fromNames.filter((n) => n !== name),
+      [namesKey[toKind]]: toNames.includes(name) ? toNames : [...toNames, name],
+    };
+    if (Array.isArray(settings.teams)) {
+      nextSettings.teams = settings.teams.map((team) => {
+        if (!list(team[fromKind]).includes(name)) return team;
+        const to = list(team[toKind]);
+        return { ...team, [fromKind]: list(team[fromKind]).filter((n) => n !== name), [toKind]: to.includes(name) ? to : [...to, name] };
+      });
+    }
+    return {
+      next: {
+        [entriesKey[fromKind]]: fromEntries.filter((e) => e.name !== name),
+        [entriesKey[toKind]]: [...toEntries, ...moved],
+        "th-settings": nextSettings,
+      },
+      result: { moved: moved.length, hours: moved.reduce((s, e) => s + Number(e.hours || 0), 0), name, to: toKind },
+    };
+  });
+}
+
 /** Top-level settings keys in the patch replace the stored ones; other keys stay. */
 export async function mergeSettings(patch) {
   return withLockedKey("th-settings", {}, (current) => {
