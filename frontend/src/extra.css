@@ -586,3 +586,7 @@ html, body { margin: 0; background: #EEF2F7; }
 .thc-move-done { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #E7F5EF; color: #1E6B4F; font-size: 14px; font-weight: 600; }
 .thc-root .thc-confirm-box.thc-move-box { background: #EEF4FB; border-color: #B9CDE4; }
 .thc-root .thc-move-box p { color: var(--ink); }
+
+/* Overview: month filter on the leading reasons */
+.thc-month-select { padding: 0 8px; }
+.thc-month-note { margin: -6px 0 10px; font-size: 13px; }

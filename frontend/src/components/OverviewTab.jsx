@@ -96,10 +96,7 @@ export default function OverviewTab({ teacherEntries, instructorEntries, lastExp
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="thc-card">
-          <h3>סיבות מובילות</h3>
-          <BarList rows={reasons} total={total} limit={6} mode="percent" />
-        </div>
+        <TopReasons entries={tagged} />
       </div>
 
       <BusiestDay entries={tagged} />
@@ -115,6 +112,32 @@ export default function OverviewTab({ teacherEntries, instructorEntries, lastExp
           <button type="button" className="thc-link" onClick={onExportBackup}>ייצוא גיבוי חדש</button>
         </p>
       )}
+    </div>
+  );
+}
+
+/** The leading reasons, for all months or for one month. */
+function TopReasons({ entries }) {
+  const [month, setMonth] = useState("");
+  const months = useMemo(() => monthsSpan(entries).filter((k) => entries.some((e) => monthKey(e.date) === k)).reverse(), [entries]);
+  const current = months.includes(month) ? month : "";
+  const inScope = useMemo(() => (current ? entries.filter((e) => monthKey(e.date) === current) : entries), [entries, current]);
+  const rows = useMemo(() => groupHours(inScope, (e) => e.reason), [inScope]);
+  const total = sumHours(inScope);
+  return (
+    <div className="thc-card">
+      <div className="thc-subject-header">
+        <h3>סיבות מובילות</h3>
+        <label className="thc-day-filter">
+          <span>חודש</span>
+          <select className={`thc-reason-btn thc-month-select ${current ? "is-set" : ""}`} value={current} onChange={(e) => setMonth(e.target.value)}>
+            <option value="">כל החודשים</option>
+            {months.map((k) => <option key={k} value={k}>{monthKeyLabel(k)}</option>)}
+          </select>
+        </label>
+      </div>
+      {current && <p className="thc-muted thc-month-note">{fmt(total)} שעות ב{monthKeyLabel(current)}, {inScope.length === 1 ? "רשומה אחת" : `${inScope.length} רשומות`}</p>}
+      <BarList key={current} rows={rows} total={total} limit={6} mode="percent" />
     </div>
   );
 }
