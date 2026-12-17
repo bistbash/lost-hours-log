@@ -75,7 +75,7 @@ export default function OverviewTab({ teacherEntries, instructorEntries, lastExp
       <div className="thc-overview-grid thc-kpis">
         <Kpi label="שעות שאבדו החודש" value={fmt(hoursThisMonth)} sub={monthDelta} />
         <Kpi label='סה"כ שעות שאבדו' value={fmt(total)} sub={`${tagged.length} רשומות`} />
-        <Kpi label="אנשי צוות עם היעדרות" value={teachers.length + instructors.length} sub={`${teachers.length} מורים · ${instructors.length} מדריכים · ממוצע ${fmt(total / Math.max(teachers.length + instructors.length, 1))} שעות`} />
+        <Kpi label="אנשי צוות עם שעות שאבדו" value={teachers.length + instructors.length} sub={`${teachers.length} מורים · ${instructors.length} מדריכים · ממוצע ${fmt(total / Math.max(teachers.length + instructors.length, 1))} שעות`} />
         <Kpi label={`מעל סף ${alertThreshold} שעות`} value={overThreshold} sub={overThreshold ? "מסומנים בדגל אדום" : "אף אחד עדיין"} danger={overThreshold > 0} />
         <Kpi label="שעות שכוסו במילוי מקום" value={fmt(filled)} sub={filledCount ? `${pct(filled, total)} מהשעות · ${filledCount === 1 ? "רשומה אחת" : `${filledCount} רשומות`}` : "עדיין לא סומן מילוי מקום"} />
         <Kpi label="הסיבה הנפוצה" value={<span className="thc-kpi-text">{reasons[0]?.name || "—"}</span>} sub={reasons[0] ? `${fmt(reasons[0].value)} שעות (${pct(reasons[0].value, total)})` : null} />

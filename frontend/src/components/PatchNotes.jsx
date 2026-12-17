@@ -5,6 +5,13 @@ import { Info, X } from "lucide-react";
 /** What changed in each update, newest first. Written from the commits on GitHub. Add new updates at the top. */
 export const PATCH_NOTES = [
   {
+    date: "17/12/2026",
+    items: [
+      "כפתור \"מה חדש במערכת\" בכותרת, עם כל העדכונים.",
+      "ניסוח מדויק יותר: במקום \"היעדרות\" כתוב \"שעות שאבדו\", כי שיעור יכול להתבטל גם מסיבה מערכתית ולא רק כשאיש הצוות נעדר.",
+    ],
+  },
+  {
     date: "16/12/2026",
     items: ["סינון לפי חודש בכרטיס \"סיבות מובילות\" במסך הראשי, כדי לראות אילו סיבות הובילו בחודש מסוים."],
   },

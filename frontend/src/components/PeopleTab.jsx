@@ -262,7 +262,7 @@ function Profile({ name, all, scoped, fills, ranked, totalScoped, alertThreshold
       <>
         <div className="thc-card">
           <h3 className="thc-profile-name">{name}</h3>
-          <p className="thc-empty">{ever ? "אין היעדרויות בטווח שנבחר." : "לא נרשמו שעות שאבדו לאיש צוות זה."}</p>
+          <p className="thc-empty">{ever ? "אין שעות שאבדו בטווח שנבחר." : "לא נרשמו שעות שאבדו לאיש צוות זה."}</p>
         </div>
         {myFills.length > 0 && <div className="thc-overview-grid thc-kpis">{fillKpi}</div>}
         {fillCard}
@@ -283,10 +283,10 @@ function Profile({ name, all, scoped, fills, ranked, totalScoped, alertThreshold
 
       <div className="thc-overview-grid thc-kpis">
         <Kpi label="שעות שאבדו" value={fmt(hours)} sub={`${pct(hours, totalScoped)} מכלל השעות של ${kindLabel}`} danger={hours >= alertThreshold} />
-        <Kpi label="דירוג" value={`${rank}`} sub={`מתוך ${ranked.length} עם היעדרויות`} />
+        <Kpi label="דירוג" value={`${rank}`} sub={`מתוך ${ranked.length} עם שעות שאבדו`} />
         <Kpi label="רשומות" value={mine.length} sub={`ממוצע ${fmt(hours / mine.length)} שעות לרשומה`} />
         <Kpi label="לעומת הממוצע" value={avgPerPerson ? `×${(hours / avgPerPerson).toFixed(1)}` : "—"} sub={`ממוצע לאיש צוות: ${fmt(avgPerPerson)} שעות`} />
-        <Kpi label="היעדרות אחרונה" value={mine[0].date.split("-").reverse().join("/")} sub={DAY_NAMES[new Date(`${mine[0].date}T00:00:00`).getDay()]} />
+        <Kpi label="איבוד שעות אחרון" value={mine[0].date.split("-").reverse().join("/")} sub={DAY_NAMES[new Date(`${mine[0].date}T00:00:00`).getDay()]} />
         {fillKpi}
       </div>
 

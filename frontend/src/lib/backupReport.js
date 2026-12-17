@@ -237,7 +237,7 @@ function addPopulationReport(wb, pop, list, ctx) {
   const over = staff.filter((p) => p.hours >= ctx.threshold).length;
   row = kpiRow(ws, row, theme, [
     { value: round1(total), label: 'סה"כ שעות שאבדו' },
-    { value: staff.length, label: `${pop.plural} עם היעדרות` },
+    { value: staff.length, label: `${pop.plural} עם שעות שאבדו` },
     { value: round1(total / staff.length), label: "ממוצע שעות לאיש צוות" },
     { value: over, label: `מעל סף ${ctx.threshold} שעות`, danger: over > 0 },
   ]);
@@ -391,7 +391,7 @@ function addSummary(wb, teachers, instructors, ctx) {
   row = kpiRow(ws, row, theme, [
     { value: round1(total), label: 'סה"כ שעות שאבדו' },
     { value: all.length, label: "רשומות" },
-    { value: staffCount, label: "אנשי צוות עם היעדרות" },
+    { value: staffCount, label: "אנשי צוות עם שעות שאבדו" },
     { value: over, label: `מעל סף ${ctx.threshold} שעות`, danger: over > 0 },
   ]);
 
@@ -407,7 +407,7 @@ function addSummary(wb, teachers, instructors, ctx) {
   const rows = [
     ["שעות שאבדו", round1(tHours), round1(iHours), round1(total)],
     ["חלק מכלל השעות", total ? tHours / total : 0, total ? iHours / total : 0, total ? 1 : 0],
-    ["אנשי צוות עם היעדרות", tStaff.length, iStaff.length, staffCount],
+    ["אנשי צוות עם שעות שאבדו", tStaff.length, iStaff.length, staffCount],
     ["רשומות", teachers.length, instructors.length, all.length],
     ["ממוצע שעות לאיש צוות", average(tHours, tStaff.length), average(iHours, iStaff.length), average(total, staffCount)],
     [`מעל סף ${ctx.threshold} שעות`, overOf(tStaff), overOf(iStaff), over],

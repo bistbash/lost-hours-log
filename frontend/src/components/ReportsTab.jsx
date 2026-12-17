@@ -80,7 +80,7 @@ export default function ReportsTab({ teacherEntries, instructorEntries, settings
       <div className="thc-overview-grid thc-kpis">
         <Kpi label="שעות שאבדו" value={fmt(total)} sub={<Delta now={total} before={prevHours} />} />
         <Kpi label="רשומות" value={source.length} sub={`ממוצע ${fmt(total / source.length)} שעות לרשומה`} />
-        <Kpi label="אנשי צוות עם היעדרות" value={ranked.length} sub={rosterSize ? `מתוך ${rosterSize} ברשימות (${pct(ranked.length, rosterSize)})` : null} />
+        <Kpi label="אנשי צוות עם שעות שאבדו" value={ranked.length} sub={rosterSize ? `מתוך ${rosterSize} ברשימות (${pct(ranked.length, rosterSize)})` : null} />
         <Kpi label="ממוצע לאיש צוות" value={fmt(total / Math.max(ranked.length, 1))} sub={ranked[0] ? `הגבוה: ${ranked[0].name} (${fmt(ranked[0].hours)})` : null} />
         <Kpi label="היום עם הכי הרבה שעות" value={<span className="thc-kpi-text">{worstDay?.value ? worstDay.name : "—"}</span>} sub={worstDay?.value ? `${fmt(worstDay.value)} שעות (${pct(worstDay.value, total)})` : null} />
       </div>

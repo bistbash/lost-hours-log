@@ -110,7 +110,7 @@ function TeamDetail({ s, threshold, onPickPerson }) {
           <div className="thc-overview-grid thc-kpis thc-teamview-kpis">
             <Kpi label="שעות שאבדו" value={fmt(s.hours)} />
             <Kpi label="ממוצע לחבר צוות" value={fmt(s.average)} />
-            <Kpi label="חברים עם היעדרות" value={s.absent} sub={`מתוך ${s.members.length}`} />
+            <Kpi label="חברים עם שעות שאבדו" value={s.absent} sub={`מתוך ${s.members.length}`} />
             <Kpi label={`מעל סף ${threshold} שעות`} value={s.over} danger={s.over > 0} />
           </div>
           <p className="thc-settings-hint">
@@ -132,7 +132,7 @@ function TeamDetail({ s, threshold, onPickPerson }) {
           <div className="thc-table-wrap">
             <table className="thc-table">
               <thead>
-                <tr><th>שם</th><th>תפקיד</th><th>שעות</th><th>חלק מהצוות</th><th>מול הממוצע</th><th>רשומות</th><th>סיבה מובילה</th><th>היעדרות אחרונה</th></tr>
+                <tr><th>שם</th><th>תפקיד</th><th>שעות</th><th>חלק מהצוות</th><th>מול הממוצע</th><th>רשומות</th><th>סיבה מובילה</th><th>איבוד שעות אחרון</th></tr>
               </thead>
               <tbody>
                 {s.members.map((m) => (
@@ -176,7 +176,7 @@ function TeamCompare({ teams, threshold }) {
     { label: "שעות שאבדו", value: (s) => s.hours, show: (s) => fmt(s.hours), mark: true },
     { label: "ממוצע לחבר צוות", value: (s) => s.average, show: (s) => fmt(s.average), mark: true },
     { label: "חברים", value: (s) => s.members.length, show: (s) => s.members.length },
-    { label: "חברים עם היעדרות", value: (s) => s.absent, show: (s) => `${s.absent} (${pct(s.absent, s.members.length)})` },
+    { label: "חברים עם שעות שאבדו", value: (s) => s.absent, show: (s) => `${s.absent} (${pct(s.absent, s.members.length)})` },
     { label: "רשומות", value: (s) => s.entries.length, show: (s) => s.entries.length },
     { label: `מעל סף ${threshold} שעות`, value: (s) => s.over, show: (s) => s.over, mark: true },
     { label: "סיבה מובילה", show: (s) => s.reasons[0]?.name || "—" },

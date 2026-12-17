@@ -41,7 +41,7 @@ export default function SubstituteNotes({ rows, settings, onApply }) {
         <>
           <div className="thc-table-wrap thc-notes-wrap">
             <table className="thc-table">
-              <thead><tr><th>תאריך</th><th>מי נעדר</th><th>ההערה</th><th>מי מילא מקום</th><th>התאמה</th></tr></thead>
+              <thead><tr><th>תאריך</th><th>של מי השיעור</th><th>ההערה</th><th>מי מילא מקום</th><th>התאמה</th></tr></thead>
               <tbody>
                 {rows.map((r) => {
                   const key = `${r.kind}:${r.entry.id}`;

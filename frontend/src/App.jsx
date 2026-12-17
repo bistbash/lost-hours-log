@@ -675,7 +675,7 @@ function EntryForm({ names, settings, reasonsList, onAdd, accent, existingEntrie
       return;
     }
     if (form.filled && form.substitute === form.name) {
-      setError("מי שנעדר לא יכול למלא מקום לעצמו, יש לבחור שם אחר");
+      setError("אי אפשר למלא מקום בשיעור של אותו אדם, יש לבחור שם אחר");
       return;
     }
     setError("");
@@ -1025,7 +1025,7 @@ function EntryTable({ entries, onDelete, onUpdate, onDeleteMany, canEdit, export
 /* ------------------------------------------------------------------ */
 
 function exportSummaryCSV(rows, filename) {
-  const headers = ["דירוג", "שם", "סה\"כ שעות", "רשומות", "היעדרות אחרונה", "הסיבה המובילה", "שעות בסיבה המובילה"];
+  const headers = ["דירוג", "שם", "סה\"כ שעות", "רשומות", "איבוד שעות אחרון", "הסיבה המובילה", "שעות בסיבה המובילה"];
   const esc = (v) => `"${(v ?? "").toString().replace(/"/g, '""')}"`;
   const body = rows.map((r, i) => [i + 1, r.name, r.hours, r.count, r.last, r.topReason, r.topReasonHours].map(esc).join(","));
   const blob = new Blob([`\uFEFF${headers.join(",")}\n${body.join("\n")}`], { type: "text/csv;charset=utf-8;" });
