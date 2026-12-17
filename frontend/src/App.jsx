@@ -9,6 +9,7 @@ import { archiveOps, entryOps, fetchState, fetchVersion, movePerson, patchSettin
 import { DAY_COLORS, MONTH_COLORS, fmt, inRange, people as peopleOf, pct, searchKey, substitutes, sumHours } from "./lib/stats.js";
 import { downloadBackup } from "./lib/backupReport.js";
 import BackupDialog from "./components/BackupDialog.jsx";
+import PatchNotes from "./components/PatchNotes.jsx";
 import Intro from "./components/Intro.jsx";
 import { NamePicker, RangeBar } from "./components/ui.jsx";
 import ReportsTab from "./components/ReportsTab.jsx";
@@ -2261,6 +2262,7 @@ export default function App() {
           </div>
         </div>
         <div className="thc-header-actions">
+          <PatchNotes />
           <button
             type="button"
             className="thc-backup-btn"

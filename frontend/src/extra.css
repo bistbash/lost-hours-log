@@ -590,3 +590,23 @@ html, body { margin: 0; background: #EEF2F7; }
 /* Overview: month filter on the leading reasons */
 .thc-month-select { padding: 0 8px; }
 .thc-month-note { margin: -6px 0 10px; font-size: 13px; }
+
+/* Header: the "what's new" button and its window */
+.thc-info-btn {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 50%; background: rgba(255, 255, 255, 0.1);
+  color: #E4E9E2; cursor: pointer; transition: background .15s ease;
+}
+.thc-info-btn:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.thc-info-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.thc-info-dot {
+  position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%;
+  background: #E8821E; box-shadow: 0 0 0 2px #1B2A4A;
+}
+.thc-notes-dialog { width: min(600px, 100%); }
+.thc-notes { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.thc-notes > li { padding-inline-start: 14px; border-inline-start: 3px solid #D8DFEA; }
+.thc-notes > li:first-child { border-inline-start-color: #E8821E; }
+.thc-notes h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-family: 'Roboto Mono', monospace; font-size: 14px; color: var(--ink); }
+.thc-notes-tag { padding: 2px 8px; border-radius: 999px; background: #FDF0E3; color: #8A4A10; font-family: 'Assistant', sans-serif; font-size: 12px; font-weight: 700; }
+.thc-notes ul { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
