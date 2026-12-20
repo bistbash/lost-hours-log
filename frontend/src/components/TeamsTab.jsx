@@ -5,6 +5,23 @@ import { fmt, groupHours, inRange, pct, sumHours, teamEntries, teamMembers } fro
 
 const KIND_LABEL = { teachers: "מורה", instructors: "מדריך/ה" };
 const dateText = (s) => (s ? s.split("-").reverse().join("/") : "—");
+/** One team totals over the given records. */
+function summarize(team, teachers, instructors, threshold) {
+  const entries = teamEntries(team, teachers, instructors);
+  const members = teamMembers(team, teachers, instructors);
+  const hours = sumHours(entries);
+  return {
+    team,
+    entries,
+    members,
+    hours,
+    average: members.length ? hours / members.length : 0,
+    absent: members.filter((m) => m.hours > 0).length,
+    over: members.filter((m) => m.hours >= threshold).length,
+    reasons: groupHours(entries, (e) => e.reason),
+  };
+}
+
 const signed = (n) => (Math.abs(n) < 0.05 ? "כמו הממוצע" : `${n > 0 ? "+" : "−"}${fmt(Math.abs(n))}`);
 
 /** Teams in a side menu: one team's details, or several teams side by side. */
@@ -13,29 +30,38 @@ export default function TeamsTab({ teacherEntries, instructorEntries, settings, 
   const [mode, setMode] = useState("team"); // team | compare
   const [selectedId, setSelectedId] = useState(null);
   const [compareIds, setCompareIds] = useState(null); // null until the user picks: then the two biggest teams
+  const [grade, setGrade] = useState(""); // "" is every grade; only the one team view is filtered by it
   const threshold = settings.alertThreshold;
 
-  const summaries = useMemo(() => {
-    const teachers = inRange(teacherEntries, range.from, range.to);
-    const instructors = inRange(instructorEntries, range.from, range.to);
-    return settings.teams
-      .map((team) => {
-        const entries = teamEntries(team, teachers, instructors);
-        const members = teamMembers(team, teachers, instructors);
-        const hours = sumHours(entries);
-        return {
-          team,
-          entries,
-          members,
-          hours,
-          average: members.length ? hours / members.length : 0,
-          absent: members.filter((m) => m.hours > 0).length,
-          over: members.filter((m) => m.hours >= settings.alertThreshold).length,
-          reasons: groupHours(entries, (e) => e.reason),
-        };
-      })
-      .sort((a, b) => b.hours - a.hours || a.team.name.localeCompare(b.team.name, "he"));
-  }, [settings.teams, settings.alertThreshold, teacherEntries, instructorEntries, range]);
+  const inDates = useMemo(() => ({
+    teachers: inRange(teacherEntries, range.from, range.to),
+    instructors: inRange(instructorEntries, range.from, range.to),
+  }), [teacherEntries, instructorEntries, range]);
+
+  const summaries = useMemo(
+    () => settings.teams
+      .map((team) => summarize(team, inDates.teachers, inDates.instructors, threshold))
+      .sort((a, b) => b.hours - a.hours || a.team.name.localeCompare(b.team.name, "he")),
+    [settings.teams, threshold, inDates],
+  );
+  const current = summaries.find((s) => s.team.id === selectedId) || summaries[0];
+
+  // The grades this team lost hours in, in the order of the grades list in settings.
+  const grades = useMemo(() => {
+    if (!current) return [];
+    const order = settings.grades || [];
+    const byGrade = groupHours(current.entries.filter((e) => e.grade), (e) => e.grade);
+    return byGrade.sort((a, b) => {
+      const ia = order.indexOf(a.name), ib = order.indexOf(b.name);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.name.localeCompare(b.name, "he");
+    });
+  }, [current, settings.grades]);
+  const activeGrade = grades.some((g) => g.name === grade) ? grade : "";
+  const detail = useMemo(() => {
+    if (!current || !activeGrade) return current;
+    const only = (list) => list.filter((e) => e.grade === activeGrade);
+    return summarize(current.team, only(inDates.teachers), only(inDates.instructors), threshold);
+  }, [current, activeGrade, inDates, threshold]);
 
   if (settings.teams.length === 0) {
     return (
@@ -46,7 +72,6 @@ export default function TeamsTab({ teacherEntries, instructorEntries, settings, 
     );
   }
 
-  const current = summaries.find((s) => s.team.id === selectedId) || summaries[0];
   const chosenIds = (compareIds ?? summaries.slice(0, 2).map((s) => s.team.id)).filter((id) => summaries.some((s) => s.team.id === id));
   const compared = summaries.filter((s) => chosenIds.includes(s.team.id));
   const toggleCompare = (id) => setCompareIds(chosenIds.includes(id) ? chosenIds.filter((x) => x !== id) : [...chosenIds, id]);
@@ -87,7 +112,7 @@ export default function TeamsTab({ teacherEntries, instructorEntries, settings, 
 
         <section className="thc-settings-panel">
           {mode === "team"
-            ? <TeamDetail s={current} threshold={threshold} onPickPerson={onPickPerson} />
+            ? <TeamDetail s={detail} threshold={threshold} onPickPerson={onPickPerson} grades={grades} grade={activeGrade} onGrade={setGrade} />
             : <TeamCompare teams={compared} threshold={threshold} />}
         </section>
       </div>
@@ -95,14 +120,28 @@ export default function TeamsTab({ teacherEntries, instructorEntries, settings, 
   );
 }
 
-function TeamDetail({ s, threshold, onPickPerson }) {
+function TeamDetail({ s, threshold, onPickPerson, grades, grade, onGrade }) {
   const top = s.reasons[0];
+  const where = grade ? ` בשכבה ${grade}` : " בצוות";
   return (
     <>
       <header className="thc-settings-head">
-        <h3>{s.team.name}</h3>
+        <h3>{s.team.name}{grade && <span className="thc-team-grade"> · שכבה {grade}</span>}</h3>
         <span>{s.members.length} חברים · {s.entries.length} רשומות</span>
       </header>
+      {grades.length > 1 && (
+        <div className="thc-team-grades" role="group" aria-label="סינון לפי שכבה">
+          <span>שכבה</span>
+          <div className="thc-seg">
+            <button type="button" className={grade === "" ? "active" : ""} aria-pressed={grade === ""} onClick={() => onGrade("")}>כל השכבות</button>
+            {grades.map((g) => (
+              <button key={g.name} type="button" className={grade === g.name ? "active" : ""} aria-pressed={grade === g.name} onClick={() => onGrade(g.name)} title={`${fmt(g.value)} שעות`}>
+                {g.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {s.members.length === 0 ? (
         <p className="thc-settings-hint">אין עדיין חברים בצוות הזה. מצרפים אותם ב"הגדרות", תחת "צוותים ומגמות".</p>
       ) : (
@@ -114,7 +153,7 @@ function TeamDetail({ s, threshold, onPickPerson }) {
             <Kpi label={`מעל סף ${threshold} שעות`} value={s.over} danger={s.over > 0} />
           </div>
           <p className="thc-settings-hint">
-            {top ? <>הסיבה המובילה בצוות: <b>{top.name}</b>, {fmt(top.value)} שעות ({pct(top.value, s.hours)}).</> : "אין רשומות בטווח שנבחר."}
+            {top ? <>הסיבה המובילה{where}: <b>{top.name}</b>, {fmt(top.value)} שעות ({pct(top.value, s.hours)}).</> : "אין רשומות בטווח שנבחר."}
           </p>
 
           <div className="thc-teamview-row">
