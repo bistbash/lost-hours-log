@@ -5,6 +5,10 @@ import { Info, X } from "lucide-react";
 /** What changed in each update, newest first. Written from the commits on GitHub. Add new updates at the top. */
 export const PATCH_NOTES = [
   {
+    date: "20/12/2026",
+    items: ["נעילת סיבת הביטול בהזנת מורים ומדריכים: לוחצים על המנעול ליד הסיבה, והיא נשארת גם לרשומה הבאה. לחיצה נוספת משחררת."],
+  },
+  {
     date: "17/12/2026",
     items: [
       "כפתור \"מה חדש במערכת\" בכותרת, עם כל העדכונים.",

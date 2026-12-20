@@ -610,3 +610,17 @@ html, body { margin: 0; background: #EEF2F7; }
 .thc-notes h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-family: 'Roboto Mono', monospace; font-size: 14px; color: var(--ink); }
 .thc-notes-tag { padding: 2px 8px; border-radius: 999px; background: #FDF0E3; color: #8A4A10; font-family: 'Assistant', sans-serif; font-size: 12px; font-weight: 700; }
 .thc-notes ul { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+
+/* Entry form: lock the reason so it stays for the next record */
+.thc-reason-lock { display: flex; gap: 6px; align-items: stretch; }
+.thc-reason-lock select { flex: 1; min-width: 0; }
+.thc-reason-lock select.is-locked { border-color: #E8821E; background-color: #FDF0E3; }
+.thc-lock-btn {
+  display: grid; place-items: center; width: 40px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; color: var(--ink-soft); cursor: pointer;
+}
+.thc-lock-btn:hover:not(:disabled):not(.is-on) { background: #EEF2F7; color: var(--ink); }
+.thc-lock-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.thc-lock-btn.is-on { border-color: #E8821E; background: #E8821E; color: #fff; }
+.thc-lock-btn:focus-visible { outline: 2px solid #E8821E; outline-offset: 2px; }
+.thc-lock-btn.is-on:hover { background: #D27314; }

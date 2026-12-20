@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import {
   Users, GraduationCap, BarChart3, Settings as SettingsIcon, Trophy,
   Plus, Trash2, Download, X, Eye, Pencil, Loader2, ChevronDown, Upload, Check, DatabaseBackup, Search,
-  LayoutDashboard, AlertTriangle, CloudDownload, Clock, TrendingUp, Flag, CalendarDays, Archive as ArchiveIcon, UserSearch, UsersRound
+  LayoutDashboard, Lock, LockOpen, AlertTriangle, CloudDownload, Clock, TrendingUp, Flag, CalendarDays, Archive as ArchiveIcon, UserSearch, UsersRound
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { archiveOps, entryOps, fetchState, fetchVersion, movePerson, patchSettings, renamePerson, saveLastExport } from "./lib/api.js";
@@ -627,6 +627,7 @@ function EntryForm({ names, settings, reasonsList, onAdd, accent, existingEntrie
   const [error, setError] = useState("");
   const [duplicateOf, setDuplicateOf] = useState(null);
   const [holidayWarning, setHolidayWarning] = useState(null);
+  const [reasonLocked, setReasonLocked] = useState(false); // Keeps the reason for the next record, for many cancellations with one reason.
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const substitutes = useMemo(() => substituteOptions(settings, form.name), [settings, form.name]);
@@ -646,7 +647,7 @@ function EntryForm({ names, settings, reasonsList, onAdd, accent, existingEntrie
     const { filled, ...entry } = f; // Only whether the question was answered "yes"; the name is what is saved.
     onAdd({ ...entry, substitute: filled ? f.substitute : "", id: uid(), hours: Number(f.hours) });
     // Keep the name and date: several rows for the same person and day are usually entered together.
-    setForm({ ...empty, name: f.name, date: f.date });
+    setForm({ ...empty, name: f.name, date: f.date, reason: reasonLocked ? f.reason : "" });
     setError("");
     setDuplicateOf(null);
     setHolidayWarning(null);
@@ -748,10 +749,23 @@ function EntryForm({ names, settings, reasonsList, onAdd, accent, existingEntrie
           <input type="number" min="1" step="1" value={form.hours} onChange={set("hours")} placeholder="לדוגמה: 2" />
         </Field>
         <Field label="סיבת ביטול">
-          <select value={form.reason} onChange={set("reason")}>
-            <option value="">בחר סיבה...</option>
-            {reasonsList.map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
+          <div className="thc-reason-lock">
+            <select value={form.reason} onChange={set("reason")} className={reasonLocked ? "is-locked" : ""}>
+              <option value="">בחר סיבה...</option>
+              {reasonsList.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+            <button
+              type="button"
+              className={`thc-lock-btn ${reasonLocked ? "is-on" : ""}`}
+              onClick={(e) => { e.preventDefault(); setReasonLocked(!reasonLocked); }}
+              disabled={!reasonLocked && !form.reason}
+              aria-pressed={reasonLocked}
+              aria-label={reasonLocked ? "שחרור נעילת הסיבה" : "נעילת הסיבה לרשומות הבאות"}
+              title={reasonLocked ? "הסיבה נעולה ותישאר לרשומה הבאה. לחיצה משחררת" : form.reason ? "נעילת הסיבה: היא תישאר גם לרשומה הבאה" : "בחרו סיבה כדי לנעול אותה"}
+            >
+              {reasonLocked ? <Lock size={15} /> : <LockOpen size={15} />}
+            </button>
+          </div>
         </Field>
         <Field label="הערה חופשית">
           <input value={form.comment} onChange={set("comment")} placeholder="אופציונלי" />
