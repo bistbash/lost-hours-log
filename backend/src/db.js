@@ -338,6 +338,38 @@ export async function renamePerson(entriesKey, namesKey, teamKey, rawFrom, rawTo
 }
 
 /**
+ * Renames a cancellation reason in both reason lists and in every record that uses it, in one transaction.
+ * Where a list or its records already have the new name next to the old one, it is refused: the two could not be told apart later.
+ */
+export async function renameReason(rawFrom, rawTo) {
+  const from = String(rawFrom ?? "");
+  const to = text(rawTo);
+  if (!from || !to) throw badRequest("חסר שם סיבה");
+  if (from === to) throw badRequest("השם לא השתנה");
+  const sides = [["th-entries-teachers", "teacherReasons"], ["th-entries-instructors", "instructorReasons"]];
+  return withLockedKeys({ "th-entries-teachers": [], "th-entries-instructors": [], "th-settings": {} }, (current) => {
+    const settings = current["th-settings"] && typeof current["th-settings"] === "object" && !Array.isArray(current["th-settings"]) ? current["th-settings"] : {};
+    const list = (v) => (Array.isArray(v) ? v : []);
+    const has = ([entriesKey, listKey], name) => list(settings[listKey]).includes(name) || list(current[entriesKey]).some((e) => e.reason === name);
+    const using = sides.filter((side) => has(side, from));
+    if (!using.length) throw badRequest(`הסיבה "${from}" לא נמצאה. רעננו את הדף ונסו שוב.`);
+    if (using.some((side) => has(side, to))) throw badRequest(`הסיבה "${to}" כבר קיימת`);
+    const now = Date.now();
+    let updated = 0;
+    const next = { "th-settings": { ...settings } };
+    for (const [entriesKey, listKey] of using) {
+      next["th-settings"][listKey] = list(settings[listKey]).map((r) => (r === from ? to : r));
+      next[entriesKey] = list(current[entriesKey]).map((e) => {
+        if (e.reason !== from) return e;
+        updated += 1;
+        return { ...e, reason: to, updatedAt: now };
+      });
+    }
+    return { next, result: { updated, name: to } };
+  });
+}
+
+/**
  * Moves a person from one list to the other (an instructor who became a teacher, or back):
  * their records, their name in the lists and their place in the teams, all in one transaction.
  * `fromKind` is "teachers" or "instructors". Substitutes are stored by name, so they stay as they are.

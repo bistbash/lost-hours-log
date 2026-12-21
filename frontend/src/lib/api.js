@@ -30,6 +30,7 @@ export const fetchVersion = () => request("GET", "/api/version").then((d) => d.v
 /** kind: "teachers" | "instructors"; ops: { add?, update?, remove? } */
 export const entryOps = (kind, ops) => request("POST", `/api/entries/${kind}/ops`, ops);
 /** Renames a person in the names list and in all of their entries. */
+export const renameReason = (from, to) => request("POST", "/api/reasons/rename", { from, to });
 export const renamePerson = (kind, from, to) => request("POST", `/api/people/${kind}/rename`, { from, to });
 export const movePerson = (kind, name) => request("POST", `/api/people/${kind}/move`, { name });
 export const archiveOps = (ops) => request("POST", "/api/archives/ops", ops);

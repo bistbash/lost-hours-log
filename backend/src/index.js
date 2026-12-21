@@ -11,6 +11,7 @@ import {
   movePerson,
   pingDb,
   renamePerson,
+  renameReason,
   setStorageValue,
   snapshotIfDue,
   waitForDb,
@@ -125,6 +126,12 @@ app.post("/api/people/:kind/rename", requireDb, route(async (req, res) => {
   if (!key) throw new HttpError(404, "unknown list");
   const { from, to } = req.body || {};
   res.json(await renamePerson(key, NAMES_KIND[req.params.kind], req.params.kind, from, to));
+}));
+
+/** Body: { from, to }. Changes a cancellation reason in both reason lists and in all the records that use it. */
+app.post("/api/reasons/rename", requireDb, route(async (req, res) => {
+  const { from, to } = req.body || {};
+  res.json(await renameReason(from, to));
 }));
 
 /** Body: { name }. Moves that person, with their records, from this list to the other one. */

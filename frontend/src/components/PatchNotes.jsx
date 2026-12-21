@@ -5,6 +5,10 @@ import { Info, X } from "lucide-react";
 /** What changed in each update, newest first. Written from the commits on GitHub. Add new updates at the top. */
 export const PATCH_NOTES = [
   {
+    date: "21/12/2026",
+    items: ["עריכת שם של סיבת ביטול בהגדרות, בעיפרון שליד הסיבה. השם מתעדכן גם בכל הרשומות הקיימות, של מורים ושל מדריכים."],
+  },
+  {
     date: "20/12/2026",
     items: [
       "בלשונית \"צוותים\": סינון לפי שכבה ליד שם הצוות, כדי לראות את הניתוח של מקצוע בשכבה אחת.",

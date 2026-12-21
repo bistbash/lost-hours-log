@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Lock, LockOpen, AlertTriangle, CloudDownload, Clock, TrendingUp, Flag, CalendarDays, Archive as ArchiveIcon, UserSearch, UsersRound
 } from "lucide-react";
 import * as XLSX from "xlsx";
-import { archiveOps, entryOps, fetchState, fetchVersion, movePerson, patchSettings, renamePerson, saveLastExport } from "./lib/api.js";
+import { archiveOps, entryOps, fetchState, fetchVersion, movePerson, patchSettings, renamePerson, renameReason, saveLastExport } from "./lib/api.js";
 import { DAY_COLORS, MONTH_COLORS, fmt, inRange, people as peopleOf, pct, searchKey, substitutes, sumHours } from "./lib/stats.js";
 import { downloadBackup } from "./lib/backupReport.js";
 import BackupDialog from "./components/BackupDialog.jsx";
@@ -1335,8 +1335,8 @@ function ArchiveTab({ teacherEntries, instructorEntries, archives, onCreate, onD
 const SETTINGS_LISTS = [
   { id: "teacherNames", label: "שמות מורים", group: "אנשים", kind: "teachers" },
   { id: "instructorNames", label: "שמות מדריכים", group: "אנשים", kind: "instructors" },
-  { id: "teacherReasons", label: "סיבות - מורים", group: "סיבות ביטול" },
-  { id: "instructorReasons", label: "סיבות - מדריכים", group: "סיבות ביטול" },
+  { id: "teacherReasons", label: "סיבות - מורים", group: "סיבות ביטול", reasons: true },
+  { id: "instructorReasons", label: "סיבות - מדריכים", group: "סיבות ביטול", reasons: true },
   { id: "subjects", label: "מקצועות", group: "לימודים" },
   { id: "grades", label: "שכבות", group: "לימודים" },
   { id: "parallels", label: "מספרי כיתה", group: "לימודים" },
@@ -1347,7 +1347,7 @@ const TEAMS_ID = "teams";
 const NOTES_ID = "substituteNotes";
 
 /** One list at a time, chosen from a side menu; the search covers every list. */
-function SettingsTab({ settings, onChange, onRenamePerson, onMarkSubstitutes, teacherEntries, instructorEntries }) {
+function SettingsTab({ settings, onChange, onRenamePerson, onRenameReason, onMarkSubstitutes, teacherEntries, instructorEntries }) {
   const [activeId, setActiveId] = useState(SETTINGS_LISTS[0].id);
   const [query, setQuery] = useState("");
   const upd = (key) => (val) => onChange({ ...settings, [key]: val });
@@ -1360,6 +1360,17 @@ function SettingsTab({ settings, onChange, onRenamePerson, onMarkSubstitutes, te
   const active = SETTINGS_LISTS.find((l) => l.id === activeId);
   const noteRows = useMemo(() => findSubstituteNotes(teacherEntries, instructorEntries, settings), [teacherEntries, instructorEntries, settings]);
   const entriesOf = (kind) => (kind === "teachers" ? teacherEntries : instructorEntries);
+  // People are renamed in their own list; a reason is renamed everywhere, for teachers and instructors together.
+  let rename, countRecords, renameHint = "";
+  if (active?.kind) {
+    rename = (from, to) => onRenamePerson(active.kind, from, to);
+    countRecords = (name) => entriesOf(active.kind).filter((e) => e.name === name).length;
+    renameHint = " בעיפרון משנים שם, גם בכל הרשומות הקיימות.";
+  } else if (active?.reasons) {
+    rename = onRenameReason;
+    countRecords = (reason) => [...teacherEntries, ...instructorEntries].filter((e) => e.reason === reason).length;
+    renameHint = " בעיפרון משנים שם של סיבה, גם בכל הרשומות הקיימות, של מורים ושל מדריכים.";
+  }
 
   const search = (value) => {
     setQuery(value);
@@ -1411,15 +1422,15 @@ function SettingsTab({ settings, onChange, onRenamePerson, onMarkSubstitutes, te
               <span>{key ? `${hits(active)} מתוך ${settings[active.id].length}` : `${settings[active.id].length} פריטים`}</span>
             </header>
             <p className="thc-settings-hint">
-              {key ? "כדי לגרור פריטים, נקו קודם את החיפוש." : `גררו פריט כדי לשנות את הסדר.${active.kind ? " בעיפרון משנים שם, גם בכל הרשומות הקיימות." : ""}`}
+              {key ? "כדי לגרור פריטים, נקו קודם את החיפוש." : `גררו פריט כדי לשנות את הסדר.${renameHint}`}
             </p>
             <ListEditor
               key={active.id}
               items={settings[active.id]}
               query={query}
               onChange={upd(active.id)}
-              onRename={active.kind ? (from, to) => onRenamePerson(active.kind, from, to) : undefined}
-              countRecords={active.kind ? (name) => entriesOf(active.kind).filter((e) => e.name === name).length : undefined}
+              onRename={rename}
+              countRecords={countRecords}
             />
           </>
         ) : activeId === TEAMS_ID ? (
@@ -1650,6 +1661,12 @@ export default function App() {
   /** Renames on the server, then reloads, because the name changes in both the list and the records. */
   const handleRenamePerson = useCallback(async (kind, from, to) => {
     const res = await write(() => renamePerson(kind, from, to));
+    if (res) await reload();
+    return res;
+  }, [write, reload]);
+
+  const handleRenameReason = useCallback(async (from, to) => {
+    const res = await write(() => renameReason(from, to));
     if (res) await reload();
     return res;
   }, [write, reload]);
@@ -2407,6 +2424,7 @@ export default function App() {
                 settings={settings}
                 onChange={updateSettings}
                 onRenamePerson={handleRenamePerson}
+                onRenameReason={handleRenameReason}
                 onMarkSubstitutes={markSubstitutes}
                 teacherEntries={teacherEntries}
                 instructorEntries={instructorEntries}
