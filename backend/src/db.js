@@ -356,7 +356,9 @@ export async function renameReason(rawFrom, rawTo) {
     if (using.some((side) => has(side, to))) throw badRequest(`הסיבה "${to}" כבר קיימת`);
     const now = Date.now();
     let updated = 0;
+    // Every locked key is written back, so a side that does not use the reason must be returned unchanged.
     const next = { "th-settings": { ...settings } };
+    for (const [entriesKey] of sides) next[entriesKey] = list(current[entriesKey]);
     for (const [entriesKey, listKey] of using) {
       next["th-settings"][listKey] = list(settings[listKey]).map((r) => (r === from ? to : r));
       next[entriesKey] = list(current[entriesKey]).map((e) => {
