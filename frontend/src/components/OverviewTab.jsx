@@ -86,13 +86,13 @@ export default function OverviewTab({ teacherEntries, instructorEntries, lastExp
           <h3>מגמה חודשית</h3>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={monthly} margin={{ top: 10, right: 6, left: -14, bottom: 0 }} barCategoryGap="28%">
-              <CartesianGrid strokeDasharray="3 3" stroke="#E3E7EE" vertical={false} />
-              <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: "#D8DDD6" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+              <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: "var(--chart-axis)" }} />
               <YAxis tick={numTick} tickLine={false} axisLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(27,42,74,0.06)" }} formatter={(v, n) => [`${fmt(v)} שעות`, n]} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--chart-hover)" }} formatter={(v, n) => [`${fmt(v)} שעות`, n]} />
               <Legend iconSize={10} wrapperStyle={legendStyle} />
-              <Bar isAnimationActive={false} dataKey="teachers" name={SERIES.teachers.label} stackId="a" fill={SERIES.teachers.color} stroke="#fff" strokeWidth={1} />
-              <Bar isAnimationActive={false} dataKey="instructors" name={SERIES.instructors.label} stackId="a" fill={SERIES.instructors.color} stroke="#fff" strokeWidth={1} radius={[4, 4, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="teachers" name={SERIES.teachers.label} stackId="a" fill={SERIES.teachers.color} stroke="var(--chart-gap)" strokeWidth={1} />
+              <Bar isAnimationActive={false} dataKey="instructors" name={SERIES.instructors.label} stackId="a" fill={SERIES.instructors.color} stroke="var(--chart-gap)" strokeWidth={1} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -193,11 +193,11 @@ function BusiestDay({ entries }) {
         </div>
         <ResponsiveContainer width="100%" height={210}>
           <BarChart data={days} margin={{ top: 20, right: 8, left: 8, bottom: 0 }} barCategoryGap="30%">
-            <XAxis dataKey="name" reversed tick={axisTick} tickLine={false} axisLine={{ stroke: "#D8DDD6" }} />
+            <XAxis dataKey="name" reversed tick={axisTick} tickLine={false} axisLine={{ stroke: "var(--chart-axis)" }} />
             <YAxis hide domain={[0, "dataMax"]} />
             <Tooltip
               contentStyle={tooltipStyle}
-              cursor={{ fill: "rgba(27,42,74,0.06)" }}
+              cursor={{ fill: "var(--chart-hover)" }}
               formatter={(v, _n, item) => {
                 const head = `${fmt(v)} שעות · ${item.payload.count} רשומות (${pct(v, total)})`;
                 const parts = item.payload.parts;
@@ -210,9 +210,9 @@ function BusiestDay({ entries }) {
               name="שעות"
               maxBarSize={64}
               radius={[4, 4, 0, 0]}
-              label={{ position: "top", formatter: (v) => (v ? fmt(v) : ""), fontFamily: "Roboto Mono", fontSize: 12, fill: "#3A4750" }}
+              label={{ position: "top", formatter: (v) => (v ? fmt(v) : ""), fontFamily: "Roboto Mono", fontSize: 12, fill: "var(--chart-text)" }}
             >
-              {days.map((d) => <Cell key={d.name} fill={peak > 0 && d.value === peak ? "#E8821E" : "#B4C7DA"} />)}
+              {days.map((d) => <Cell key={d.name} fill={peak > 0 && d.value === peak ? "var(--chart-instructors)" : "var(--chart-quiet)"} />)}
             </Bar>
           </BarChart>
         </ResponsiveContainer>

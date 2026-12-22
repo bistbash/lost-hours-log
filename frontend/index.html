@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>דו"ח איבוד שעות - טכני באר שבע</title>
+    <script>
+      // Night mode is set before anything is drawn, so the page does not flash white. The button is in ThemeButton.jsx.
+      try { if (localStorage.getItem("thc-theme") === "dark") document.documentElement.classList.add("thc-dark"); } catch (e) {}
+    </script>
+    <style>html.thc-dark { background: #0F1726; }</style>
   </head>
   <body>
     <div id="root"></div>

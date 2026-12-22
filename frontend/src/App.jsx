@@ -10,6 +10,7 @@ import { DAY_COLORS, MONTH_COLORS, fmt, inRange, people as peopleOf, pct, search
 import { downloadBackup } from "./lib/backupReport.js";
 import BackupDialog from "./components/BackupDialog.jsx";
 import PatchNotes from "./components/PatchNotes.jsx";
+import ThemeButton from "./components/ThemeButton.jsx";
 import Intro from "./components/Intro.jsx";
 import { NamePicker, RangeBar } from "./components/ui.jsx";
 import ReportsTab from "./components/ReportsTab.jsx";
@@ -45,13 +46,13 @@ const monthKeyLabel = (key) => {
 };
 const dayBadgeStyle = (day) => {
   const c = DAY_COLORS[day] || { bg: "#EEE", fg: "#555" };
-  return { background: c.bg, color: c.fg };
+  return { "--tag-bg": c.bg, "--tag-fg": c.fg };
 };
 const monthBadgeStyle = (dateStr) => {
   if (!dateStr) return {};
   const idx = new Date(dateStr + "T00:00:00").getMonth();
   const c = MONTH_COLORS[idx] || { bg: "#EEE", fg: "#555" };
-  return { background: c.bg, color: c.fg };
+  return { "--tag-bg": c.bg, "--tag-fg": c.fg };
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -2294,6 +2295,7 @@ export default function App() {
         </div>
         <div className="thc-header-actions">
           <PatchNotes />
+          <ThemeButton />
           <button
             type="button"
             className="thc-backup-btn"
@@ -2355,8 +2357,8 @@ export default function App() {
             )}
             {activeTab === "teachers" && (
               <>
-                <ImportPanel colorAccent="#1B2A4A" sheetHint="מור" onConfirm={(rows) => importEntries("teachers", rows)} existingEntries={teacherEntries} />
-                <EntryForm names={settings.teacherNames} settings={settings} reasonsList={settings.teacherReasons} onAdd={(entry) => addEntries("teachers", [entry])} accent="#1B2A4A" existingEntries={teacherEntries} />
+                <ImportPanel colorAccent="var(--accent-teachers)" sheetHint="מור" onConfirm={(rows) => importEntries("teachers", rows)} existingEntries={teacherEntries} />
+                <EntryForm names={settings.teacherNames} settings={settings} reasonsList={settings.teacherReasons} onAdd={(entry) => addEntries("teachers", [entry])} accent="var(--accent-teachers)" existingEntries={teacherEntries} />
                 <EntryTable
                   entries={teacherEntries}
                   onDelete={(id) => removeEntries("teachers", [id])}
@@ -2373,8 +2375,8 @@ export default function App() {
             )}
             {activeTab === "instructors" && (
               <>
-                <ImportPanel colorAccent="#2E6DA4" sheetHint="מדריכ" onConfirm={(rows) => importEntries("instructors", rows)} existingEntries={instructorEntries} />
-                <EntryForm names={settings.instructorNames} settings={settings} reasonsList={settings.instructorReasons} onAdd={(entry) => addEntries("instructors", [entry])} accent="#2E6DA4" existingEntries={instructorEntries} />
+                <ImportPanel colorAccent="var(--accent-instructors)" sheetHint="מדריכ" onConfirm={(rows) => importEntries("instructors", rows)} existingEntries={instructorEntries} />
+                <EntryForm names={settings.instructorNames} settings={settings} reasonsList={settings.instructorReasons} onAdd={(entry) => addEntries("instructors", [entry])} accent="var(--accent-instructors)" existingEntries={instructorEntries} />
                 <EntryTable
                   entries={instructorEntries}
                   onDelete={(id) => removeEntries("instructors", [id])}

@@ -6,8 +6,8 @@ import {
 } from "../lib/stats.js";
 
 /** Teachers / instructors keep their color in every chart (validated pair, always with a legend). */
-export const SERIES = { teachers: { label: "מורים", color: "#2E6DA4" }, instructors: { label: "מדריכים", color: "#E8821E" } };
-const NAVY = "#1B2A4A";
+export const SERIES = { teachers: { label: "מורים", color: "var(--chart-teachers)" }, instructors: { label: "מדריכים", color: "var(--chart-instructors)" } };
+const NAVY = "var(--chart-main)";
 
 function Delta({ now, before }) {
   if (before == null) return null;
@@ -89,15 +89,15 @@ export default function ReportsTab({ teacherEntries, instructorEntries, settings
         <h3>שעות שאבדו לפי חודש</h3>
         <ResponsiveContainer width="100%" height={290}>
           <BarChart data={monthly} margin={{ top: 10, right: 10, left: -10, bottom: 0 }} barCategoryGap="22%">
-            <CartesianGrid strokeDasharray="3 3" stroke="#E3E7EE" vertical={false} />
-            <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: "#D8DDD6" }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+            <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: "var(--chart-axis)" }} />
             <YAxis tick={numTick} tickLine={false} axisLine={false} allowDecimals={false} />
-            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(27,42,74,0.06)" }} formatter={(v, n) => [`${fmt(v)} שעות`, n]} />
+            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--chart-hover)" }} formatter={(v, n) => [`${fmt(v)} שעות`, n]} />
             {dataset === "all" ? (
               <>
                 <Legend iconSize={10} wrapperStyle={legendStyle} />
-                <Bar isAnimationActive={false} dataKey="teachers" name={SERIES.teachers.label} stackId="a" fill={SERIES.teachers.color} stroke="#fff" strokeWidth={1} />
-                <Bar isAnimationActive={false} dataKey="instructors" name={SERIES.instructors.label} stackId="a" fill={SERIES.instructors.color} stroke="#fff" strokeWidth={1} radius={[4, 4, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="teachers" name={SERIES.teachers.label} stackId="a" fill={SERIES.teachers.color} stroke="var(--chart-gap)" strokeWidth={1} />
+                <Bar isAnimationActive={false} dataKey="instructors" name={SERIES.instructors.label} stackId="a" fill={SERIES.instructors.color} stroke="var(--chart-gap)" strokeWidth={1} radius={[4, 4, 0, 0]} />
               </>
             ) : (
               <Bar isAnimationActive={false} dataKey="hours" name="שעות" fill={NAVY} radius={[4, 4, 0, 0]} />
@@ -116,12 +116,12 @@ export default function ReportsTab({ teacherEntries, instructorEntries, settings
           <h3>שעות שאבדו לפי יום בשבוע</h3>
           <ResponsiveContainer width="100%" height={270}>
             <BarChart data={weekdays} margin={{ top: 18, right: 10, left: -10, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E3E7EE" vertical={false} />
-              <XAxis dataKey="name" tick={axisTick} tickLine={false} axisLine={{ stroke: "#D8DDD6" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+              <XAxis dataKey="name" tick={axisTick} tickLine={false} axisLine={{ stroke: "var(--chart-axis)" }} />
               <YAxis tick={numTick} tickLine={false} axisLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(27,42,74,0.06)" }}
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--chart-hover)" }}
                 formatter={(v, _n, item) => [`${fmt(v)} שעות · ${item.payload.count} רשומות (${pct(v, total)})`, "שעות"]} />
-              <Bar isAnimationActive={false} dataKey="value" name="שעות" fill={NAVY} radius={[4, 4, 0, 0]} label={{ position: "top", fontFamily: "Roboto Mono", fontSize: 11, fill: "#3A4750" }} />
+              <Bar isAnimationActive={false} dataKey="value" name="שעות" fill={NAVY} radius={[4, 4, 0, 0]} label={{ position: "top", fontFamily: "Roboto Mono", fontSize: 11, fill: "var(--chart-text)" }} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -143,7 +143,7 @@ export default function ReportsTab({ teacherEntries, instructorEntries, settings
           <h3>אנשי הצוות עם הכי הרבה שעות שאבדו</h3>
           <span className="thc-muted">לחיצה על שם פותחת את הכרטיס האישי</span>
         </div>
-        <BarList rows={ranked.map((p) => ({ name: p.name, value: p.hours, count: p.count }))} total={total} limit={10} onPick={onPickPerson} fill={`linear-gradient(90deg, ${NAVY}, #3C5A78)`} />
+        <BarList rows={ranked.map((p) => ({ name: p.name, value: p.hours, count: p.count }))} total={total} limit={10} onPick={onPickPerson} fill={`linear-gradient(90deg, ${NAVY}, var(--chart-main-end))`} />
       </div>
 
       <div className="thc-card">

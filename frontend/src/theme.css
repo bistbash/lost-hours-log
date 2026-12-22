@@ -1,0 +1,243 @@
+/* Night mode. Everything here is under html.thc-dark (set by the button in the header), so day mode is untouched.
+   The --chart-* colours are used inside the charts, which take their colours from the code. */
+
+.thc-root {
+  --chart-main: #1B2A4A;
+  --chart-main-end: #3C5A78;
+  --chart-teachers: #2E6DA4;
+  --chart-instructors: #E8821E;
+  --chart-quiet: #B4C7DA;
+  --chart-gap: #FFFFFF;
+  --chart-grid: #E3E7EE;
+  --chart-axis: #D8DDD6;
+  --chart-text: #3A4750;
+  --chart-num: #55605C;
+  --chart-hover: rgba(27, 42, 74, 0.06);
+  --accent-teachers: #1B2A4A;
+  --accent-instructors: #2E6DA4;
+}
+
+.thc-root .thc-badge[style] { background: var(--tag-bg); color: var(--tag-fg); }
+
+html.thc-dark { color-scheme: dark; }
+html.thc-dark, html.thc-dark body { background: #0F1726; }
+
+html.thc-dark .thc-root {
+  --bg: #0F1726;
+  --paper: #182338;
+  --ink: #E6ECF6;
+  --ink-soft: #A6B4CD;
+  --teal: #DCE6F5; /* Headings and numbers. Filled buttons get their own colour below. */
+  --blue: #6FB1E4;
+  --line: #2E3C58;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px -10px rgba(0, 0, 0, 0.5);
+
+  --n-field: #121C2F;
+  --n-soft: #212E47;
+  --n-hover: #293855;
+  --n-fill: #2F6FA8;
+  --n-fill-hover: #3A7FBC;
+  --n-select: #22395A;
+  --n-select-ink: #A9D3F3;
+  --n-warm: #3A2A1A;
+  --n-warm-ink: #F6C28E;
+  --n-warm-line: #7A5227;
+  --n-red: #3B2024;
+  --n-red-ink: #F5A898;
+  --n-red-line: #7A3B3A;
+  --n-green: #1B3529;
+  --n-green-ink: #8FD6A4;
+
+  --chart-main: #6FA3D6;
+  --chart-main-end: #A5C8EA;
+  --chart-teachers: #5B9BD5;
+  --chart-instructors: #F09A42;
+  --chart-quiet: #4A6285;
+  --chart-gap: #182338;
+  --chart-grid: #2A3751;
+  --chart-axis: #3B4B69;
+  --chart-text: #C3CEE1;
+  --chart-num: #A6B4CD;
+  --chart-hover: rgba(166, 180, 205, 0.1);
+  --accent-teachers: #8FB4DC;
+  --accent-instructors: #6FB1E4;
+}
+
+/* Fields */
+html.thc-dark .thc-root input,
+html.thc-dark .thc-root select,
+html.thc-dark .thc-root textarea,
+html.thc-dark .thc-root .thc-picker-box input,
+html.thc-dark .thc-root .thc-field .thc-picker-box input,
+html.thc-dark .thc-root .thc-dialog-field select,
+html.thc-dark .thc-root .thc-dialog-field input { background-color: var(--n-field); color: var(--ink); }
+html.thc-dark .thc-root .thc-dialog-field select,
+html.thc-dark .thc-root .thc-dialog-field input { border-color: var(--line); }
+html.thc-dark .thc-root input[type="checkbox"], html.thc-dark .thc-root input[type="file"] { background-color: transparent; }
+html.thc-dark .thc-root .thc-settings-search input,
+html.thc-dark .thc-root .thc-setlist-item.is-editing input { background: transparent; }
+html.thc-dark .thc-root .thc-field input:disabled { background: var(--n-soft); color: #8E9DB8; }
+html.thc-dark .thc-root .thc-field select:focus,
+html.thc-dark .thc-root .thc-field input:focus { outline-color: var(--blue); }
+html.thc-dark .thc-root :focus-visible { outline-color: var(--blue); }
+
+/* White surfaces */
+html.thc-dark .thc-root .thc-settings,
+html.thc-dark .thc-root .thc-dialog,
+html.thc-dark .thc-root .thc-seg,
+html.thc-dark .thc-root .thc-seg button,
+html.thc-dark .thc-root .thc-table thead th,
+html.thc-dark .thc-root .thc-entries thead .thc-row-actions,
+html.thc-dark .thc-root .thc-entries tbody tr { background: var(--paper); }
+html.thc-dark .thc-root .thc-picker-list,
+html.thc-dark .thc-root .thc-reason-menu { background: #1E2B43; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5); }
+html.thc-dark .thc-root .thc-reason-btn,
+html.thc-dark .thc-root .thc-alpha button,
+html.thc-dark .thc-root .thc-settings-search,
+html.thc-dark .thc-root .thc-setlist-item.is-editing,
+html.thc-dark .thc-root .thc-team-pill,
+html.thc-dark .thc-root .thc-backup-mode,
+html.thc-dark .thc-root .thc-teamview-check,
+html.thc-dark .thc-root .thc-reason-check,
+html.thc-dark .thc-root .thc-lock-btn { background: var(--n-field); }
+html.thc-dark .thc-root .thc-card,
+html.thc-dark .thc-root .thc-stat-card,
+html.thc-dark .thc-root .thc-backup-mode,
+html.thc-dark .thc-root .thc-setlist-add { border-color: var(--line); }
+html.thc-dark .thc-root .thc-form { border-top-color: var(--accent); }
+html.thc-dark .thc-root .thc-import { border-top-color: var(--accent); }
+html.thc-dark .thc-root .thc-tabs { background: rgba(24, 35, 56, 0.94); }
+
+/* Quiet grey surfaces */
+html.thc-dark .thc-root .thc-settings-nav,
+html.thc-dark .thc-root .thc-compare-table th[scope="row"] { background: #141E31; }
+html.thc-dark .thc-root .thc-picker-clear,
+html.thc-dark .thc-root .thc-alpha-head,
+html.thc-dark .thc-root .thc-top-rank,
+html.thc-dark .thc-root .thc-toplist-reason,
+html.thc-dark .thc-root .thc-setlist-item:not(.is-editing),
+html.thc-dark .thc-root .thc-day-parts li,
+html.thc-dark .thc-root .thc-team-member,
+html.thc-dark .thc-root .thc-dialog-summary,
+html.thc-dark .thc-root .thc-note-state,
+html.thc-dark .thc-root .thc-total-badge,
+html.thc-dark .thc-root .thc-reason-badge,
+html.thc-dark .thc-root .thc-barlist-track,
+html.thc-dark .thc-root .thc-chip-x,
+html.thc-dark .thc-root .thc-holiday-row,
+html.thc-dark .thc-root .thc-archive-row { background: var(--n-soft); }
+html.thc-dark .thc-root .thc-note-state { color: var(--ink-soft); }
+html.thc-dark .thc-root .thc-person-row.is-zero,
+html.thc-dark .thc-root .thc-settings-link.is-dim,
+html.thc-dark .thc-root .thc-muted { color: #8E9DB8; }
+html.thc-dark .thc-root .thc-backup-mode svg { color: var(--ink-soft); }
+html.thc-dark .thc-root .thc-notes > li:not(:first-child) { border-inline-start-color: var(--line); }
+
+/* Hover */
+html.thc-dark .thc-root .thc-picker-option.is-active,
+html.thc-dark .thc-root .thc-person-row:hover,
+html.thc-dark .thc-root .thc-tab:hover:not(.active),
+html.thc-dark .thc-root .thc-ghost-btn:hover,
+html.thc-dark .thc-root .thc-top-list li:hover,
+html.thc-dark .thc-root .thc-settings-link:hover,
+html.thc-dark .thc-root .thc-setlist-item:not(.is-editing):hover,
+html.thc-dark .thc-root .thc-reason-menu li button:hover,
+html.thc-dark .thc-root .thc-team-pill:hover,
+html.thc-dark .thc-root .thc-team-member:hover,
+html.thc-dark .thc-root .thc-dialog-close:hover,
+html.thc-dark .thc-root .thc-backup-mode:hover,
+html.thc-dark .thc-root .thc-lock-btn:hover:not(:disabled):not(.is-on) { background: var(--n-hover); }
+html.thc-dark .thc-root .thc-setlist-actions button:hover { background: #3A4B6C; }
+html.thc-dark .thc-root .thc-ghost-btn:hover { border-color: #52658A; }
+
+/* Tables */
+html.thc-dark .thc-root .thc-table tbody td { border-bottom-color: #26334D; }
+html.thc-dark .thc-root .thc-table tbody tr:nth-child(even) { background: #1C2840; }
+html.thc-dark .thc-root .thc-table tbody tr:hover { background: var(--n-hover); }
+html.thc-dark .thc-root .thc-table tbody tr.thc-editing-row { background: #2B2620 !important; }
+html.thc-dark .thc-root .thc-ranking tbody tr.thc-top td { background: #33291F; }
+/* The day and month tags are pastel with dark text; at night the two swap, so each keeps its hue. */
+html.thc-dark .thc-root .thc-badge[style] { background: color-mix(in srgb, var(--tag-fg) 45%, #182338); color: var(--tag-bg); }
+
+/* Filled buttons and the chosen option */
+html.thc-dark .thc-root .thc-primary-btn,
+html.thc-dark .thc-root .thc-seg button.active,
+html.thc-dark .thc-root .thc-setlist-add button,
+html.thc-dark .thc-root .thc-reason-done,
+html.thc-dark .thc-root .thc-alpha button:hover,
+html.thc-dark .thc-root .thc-alpha button:focus-visible { background: var(--n-fill); color: #fff; }
+html.thc-dark .thc-root .thc-primary-btn:hover { background: var(--n-fill-hover); }
+html.thc-dark .thc-root .thc-tab.active { color: #fff; background: color-mix(in srgb, var(--tab-color) 64%, #000); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
+html.thc-dark .thc-root .thc-undo { background: #2A3B5C; color: #fff; box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.7); }
+html.thc-dark .thc-root .thc-undo button { background: #E6ECF6; color: #1B2A4A; }
+html.thc-dark .thc-root .thc-teamview-check.is-on { background: var(--n-fill); border-color: var(--n-fill); }
+html.thc-dark .thc-root .thc-person-row.is-selected,
+html.thc-dark .thc-root .thc-settings-link.is-active,
+html.thc-dark .thc-root .thc-team-pill.is-active,
+html.thc-dark .thc-root .thc-backup-mode.is-active,
+html.thc-dark .thc-root .thc-team-addto { background: var(--n-select); }
+html.thc-dark .thc-root .thc-backup-mode.is-active { border-color: var(--blue); }
+html.thc-dark .thc-root .thc-settings-link.is-active,
+html.thc-dark .thc-root .thc-settings-link.is-active .thc-settings-count,
+html.thc-dark .thc-root .thc-settings-link.is-active .thc-teamview-name small,
+html.thc-dark .thc-root .thc-team-pill.is-active,
+html.thc-dark .thc-root .thc-team-pill.is-active span,
+html.thc-dark .thc-root .thc-team-addto,
+html.thc-dark .thc-root .thc-team-addto-close,
+html.thc-dark .thc-root .thc-backup-mode.is-active svg,
+html.thc-dark .thc-root .thc-backup-mode.is-active b { color: var(--n-select-ink); }
+html.thc-dark .thc-root .thc-team-addto-close:hover { background: #2F4B73; }
+
+/* Orange: chosen filters, peaks, warnings */
+html.thc-dark .thc-root .thc-reason-btn.is-set,
+html.thc-dark .thc-root .thc-reason-menu li button.is-on,
+html.thc-dark .thc-root .thc-reason-lock select.is-locked,
+html.thc-dark .thc-root .thc-compare-table td.is-peak,
+html.thc-dark .thc-root .thc-dialog-summary.is-empty,
+html.thc-dark .thc-root .thc-note-state.is-check,
+html.thc-dark .thc-root .thc-notes-tag,
+html.thc-dark .thc-root .thc-banner-warn,
+html.thc-dark .thc-root .thc-dup-box { background-color: var(--n-warm); border-color: var(--n-warm-line); color: var(--n-warm-ink); }
+html.thc-dark .thc-root .thc-dup-box p { color: var(--n-warm-ink); }
+html.thc-dark .thc-root .thc-reason-btn.is-set,
+html.thc-dark .thc-root .thc-reason-lock select.is-locked { border-color: #E8821E; }
+html.thc-dark .thc-root .thc-reason-btn.is-set svg,
+html.thc-dark .thc-root .thc-banner-warn svg { color: #F09A42; }
+html.thc-dark .thc-root .thc-banner-warn .thc-primary-btn svg { color: #fff; }
+html.thc-dark .thc-root .thc-reason-menu li button.is-on .thc-reason-check { background: #E8821E; }
+html.thc-dark .thc-root .thc-lock-btn.is-on { background: #E8821E; }
+
+/* Blue notices */
+html.thc-dark .thc-root .thc-holiday-box,
+html.thc-dark .thc-root .thc-confirm-box.thc-move-box { background: #1E2F4B; border-color: #3B5680; }
+html.thc-dark .thc-root .thc-holiday-box p { color: #C9DBF5; }
+html.thc-dark .thc-root .thc-holiday-grade-tag { background: var(--n-select); border-color: #3B5680; }
+
+/* Red: errors and deleting */
+html.thc-dark .thc-root .thc-confirm-box:not(.thc-dup-box):not(.thc-holiday-box):not(.thc-move-box),
+html.thc-dark .thc-root .thc-team-confirm,
+html.thc-dark .thc-root .thc-alert-badge,
+html.thc-dark .thc-root .thc-storage-banner { background: var(--n-red); border-color: var(--n-red-line); color: var(--n-red-ink); }
+html.thc-dark .thc-root .thc-confirm-box:not(.thc-dup-box):not(.thc-holiday-box):not(.thc-move-box) p { color: var(--n-red-ink); }
+html.thc-dark .thc-root .thc-stat-card-danger { background: #251F31; }
+html.thc-dark .thc-root .thc-stat-card-danger .thc-stat-value-sm,
+html.thc-dark .thc-root .thc-error,
+html.thc-dark .thc-root .thc-edit-missing,
+html.thc-dark .thc-root .thc-import-dup,
+html.thc-dark .thc-root .thc-icon-btn,
+html.thc-dark .thc-root .thc-name-flag,
+html.thc-dark .thc-root .thc-setlist-note.is-error { color: var(--n-red-ink); }
+html.thc-dark .thc-root .thc-icon-btn:hover,
+html.thc-dark .thc-root .thc-chip-x:hover,
+html.thc-dark .thc-root .thc-team-delete:hover,
+html.thc-dark .thc-root .thc-setlist-actions button.is-delete:hover { background: #57302F; color: var(--n-red-ink); }
+
+/* Green: done */
+html.thc-dark .thc-root .thc-move-done,
+html.thc-dark .thc-root .thc-note-state.is-sure { background: var(--n-green); color: var(--n-green-ink); }
+html.thc-dark .thc-root .thc-substitute,
+html.thc-dark .thc-root .thc-setlist-note.is-done { color: var(--n-green-ink); }
+
+/* Overlays */
+html.thc-dark .thc-root .thc-dialog-backdrop { background: rgba(5, 9, 18, 0.65); }
+html.thc-dark .thc-root .thc-intro { background: rgba(15, 23, 38, 0.66); }

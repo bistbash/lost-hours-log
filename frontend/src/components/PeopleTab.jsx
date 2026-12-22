@@ -6,8 +6,8 @@ import {
   DAY_NAMES, byClass, byWeekday, fmt, groupHours, inRange, matchNames, monthKey, monthKeyLabel, monthsSpan, people, pct, searchKey, substitutes, sumHours,
 } from "../lib/stats.js";
 
-const NAVY = "#1B2A4A";
-const AVG_COLOR = "#E8821E";
+const NAVY = "var(--chart-main)";
+const AVG_COLOR = "var(--chart-instructors)";
 
 function exportPersonCSV(name, entries) {
   const headers = ["שם", "מקצוע", "שכבה", "מספר כיתה", "תאריך", "יום", "שעות", "סיבה", "הערה", "מילוי מקום"];
@@ -296,13 +296,13 @@ function Profile({ name, all, scoped, fills, ranked, totalScoped, alertThreshold
         <h3>שעות שאבדו לפי חודש</h3>
         <ResponsiveContainer width="100%" height={260}>
           <ComposedChart data={monthly} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E3E7EE" vertical={false} />
-            <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: "#D8DDD6" }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+            <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: "var(--chart-axis)" }} />
             <YAxis tick={numTick} tickLine={false} axisLine={false} allowDecimals={false} />
-            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(27,42,74,0.06)" }} formatter={(v, n) => [`${fmt(v)} שעות`, n]} />
+            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--chart-hover)" }} formatter={(v, n) => [`${fmt(v)} שעות`, n]} />
             <Legend iconSize={10} wrapperStyle={legendStyle} />
             <Bar isAnimationActive={false} dataKey="mine" name={name} fill={NAVY} radius={[4, 4, 0, 0]} maxBarSize={44} />
-            <Line isAnimationActive={false} dataKey="avg" name={`ממוצע ${kindLabel} באותו חודש`} stroke={AVG_COLOR} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 4, fill: AVG_COLOR, stroke: "#fff", strokeWidth: 2 }} />
+            <Line isAnimationActive={false} dataKey="avg" name={`ממוצע ${kindLabel} באותו חודש`} stroke={AVG_COLOR} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 4, fill: AVG_COLOR, stroke: "var(--chart-gap)", strokeWidth: 2 }} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
