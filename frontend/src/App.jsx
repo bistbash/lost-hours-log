@@ -20,6 +20,7 @@ import SubstituteNotes, { findSubstituteNotes } from "./components/SubstituteNot
 import TeamsEditor from "./components/TeamsEditor.jsx";
 import TeamsTab from "./components/TeamsTab.jsx";
 import CategoriesEditor from "./components/CategoriesEditor.jsx";
+import Insights from "./components/Insights.jsx";
 import CategoryReport from "./components/CategoryReport.jsx";
 import { CATEGORY_SETS, categoryItems } from "./lib/categories.js";
 
@@ -1146,6 +1147,7 @@ function SummaryTab({ teacherEntries, instructorEntries, settings, onPickPerson 
 
   return (
     <>
+    <Insights entries={everyone} settings={settings} />
     <CategoryReport teacherEntries={teacherEntries} instructorEntries={instructorEntries} settings={settings} />
     <div className="thc-card">
       <h3>דירוג לפי שעות שאבדו</h3>
