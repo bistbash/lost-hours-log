@@ -642,3 +642,8 @@ html, body { margin: 0; background: #EEF2F7; }
 .thc-cat-table .is-unsorted td:first-child, .thc-cat-table .is-unsorted .thc-link { color: var(--ink-soft); }
 .thc-cat-items ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; white-space: normal; }
 @media (max-width: 480px) { .thc-root .thc-cat-table th, .thc-root .thc-cat-table td { padding-inline: 5px; } }
+.thc-cat-toolbar .thc-range-presets { flex-wrap: wrap; }
+/* The months get their own row, so a full year does not split the date fields. */
+.thc-cat-toolbar .thc-range { display: contents; }
+.thc-cat-toolbar .thc-range-presets { order: -2; margin-bottom: -14px; }
+.thc-cat-toolbar::before { content: ""; order: -1; flex-basis: 100%; height: 0; }

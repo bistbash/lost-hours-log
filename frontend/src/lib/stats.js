@@ -118,6 +118,20 @@ export function rangePresets(today = new Date()) {
   ];
 }
 
+/** One button for all the dates, then one per month that has entries, oldest first. The year shows only when two months share a name. */
+export function monthPresets(list) {
+  const keys = [...new Set(list.map((e) => monthKey(e.date)).filter(Boolean))].sort();
+  const nameOf = (k) => MONTH_NAMES[Number(k.slice(5)) - 1];
+  return [
+    { id: "all", label: "כל השנה", from: "", to: "" },
+    ...keys.map((k) => {
+      const [y, m] = k.split("-").map(Number);
+      const twice = keys.some((o) => o !== k && nameOf(o) === nameOf(k));
+      return { id: k, label: twice ? monthKeyLabel(k) : nameOf(k), from: `${k}-01`, to: iso(new Date(y, m, 0)) };
+    }),
+  ];
+}
+
 /** Per-person totals: [{ name, hours, count, last, topReason }], most hours first. */
 export function people(list) {
   const map = new Map();

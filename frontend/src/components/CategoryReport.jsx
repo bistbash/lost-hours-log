@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { ChevronDown, Download } from "lucide-react";
-import { fmt, inRange, pct, sumHours } from "../lib/stats.js";
+import { fmt, inRange, monthPresets, pct, sumHours } from "../lib/stats.js";
 import { CATEGORY_SETS, UNSORTED, categoryRows } from "../lib/categories.js";
 import { RangeBar } from "./ui.jsx";
 
-function exportCSV(tables, total) {
+function exportCSV(tables, total, period) {
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = tables.flatMap(({ set, rows }) => [
     [set.title],
@@ -17,7 +17,7 @@ function exportCSV(tables, total) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "סיכום-קטגוריות.csv";
+  a.download = `סיכום-קטגוריות${period ? `-${period}` : ""}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -74,6 +74,9 @@ function CategoryTable({ set, rows, total }) {
 /** Lost hours by subject category and by reason category. Both tables add up to the same total. */
 export default function CategoryReport({ teacherEntries, instructorEntries, settings }) {
   const [range, setRange] = useState({ from: "", to: "" });
+  const presets = useMemo(() => monthPresets([...teacherEntries, ...instructorEntries]), [teacherEntries, instructorEntries]);
+  const preset = presets.find((p) => p.from === range.from && p.to === range.to);
+  const period = preset ? (preset.from && preset.label) : [range.from, range.to].filter(Boolean).join("-עד-"); // For the file name.
   const { tables, total } = useMemo(() => {
     const teachers = inRange(teacherEntries, range.from, range.to);
     const instructors = inRange(instructorEntries, range.from, range.to);
@@ -88,9 +91,9 @@ export default function CategoryReport({ teacherEntries, instructorEntries, sett
   return (
     <div className="thc-card">
       <h3>סיכום לפי קטגוריות</h3>
-      <div className="thc-reports-toolbar">
-        <RangeBar from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })} />
-        {total.all > 0 && <button className="thc-ghost-btn" onClick={() => exportCSV(tables, total)}><Download size={15} /> ייצוא ל-CSV</button>}
+      <div className="thc-reports-toolbar thc-cat-toolbar">
+        <RangeBar presets={presets} from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })} />
+        {total.all > 0 && <button className="thc-ghost-btn" onClick={() => exportCSV(tables, total, period)}><Download size={15} /> ייצוא ל-CSV</button>}
       </div>
       {total.all === 0 ? (
         <p className="thc-empty">אין נתונים להצגה בטווח שנבחר.</p>

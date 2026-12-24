@@ -91,8 +91,9 @@ export function NamePicker({ value, onChange, options, placeholder = "הקליד
 }
 
 /** From / to dates with quick presets. */
-export function RangeBar({ from, to, onChange }) {
-  const presets = useMemo(() => rangePresets(), []);
+export function RangeBar({ from, to, onChange, presets: given }) {
+  const standard = useMemo(() => rangePresets(), []);
+  const presets = given || standard;
   const activeId = presets.find((p) => p.from === from && p.to === to)?.id;
   return (
     <div className="thc-range">
