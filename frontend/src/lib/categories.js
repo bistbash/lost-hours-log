@@ -1,4 +1,4 @@
-import { hoursOf } from "./stats.js";
+import { hoursOf, monthKey, monthPresets } from "./stats.js";
 
 /**
  * Categories for the yearly summary. Each subject and each reason belongs to one category at most, so the
@@ -14,10 +14,11 @@ export const CATEGORY_SETS = [
     many: "מקצועות",
     lists: ["subjects"],
     categories: [
-      { id: "technology", name: "טכנולוגי" },
-      { id: "humanities", name: "רבי מלל" },
-      { id: "english", name: "אנגלית" },
       { id: "math", name: "מתמטיקה" },
+      { id: "english", name: "אנגלית" },
+      { id: "humanities", name: "רבי מלל" },
+      { id: "technology", name: "טכנולוגי" },
+      { id: "other", name: "אחר" },
     ],
   },
   {
@@ -29,36 +30,50 @@ export const CATEGORY_SETS = [
     many: "סיבות",
     lists: ["teacherReasons", "instructorReasons"],
     categories: [
-      { id: "other", name: "אחר" },
-      { id: "events", name: "אירועים" },
-      { id: "guard", name: "שמירות" },
-      { id: "exam", name: "מבחן/בוחן" },
       { id: "sick", name: "מחלה כללי" },
+      { id: "exam", name: "מבחן/בוחן" },
+      { id: "guard", name: "שמירות" },
+      { id: "events", name: "אירועים" },
+      { id: "other", name: "אחר" },
     ],
   },
 ];
 
-export const UNSORTED = "unsorted";
+/** Where hours count when their subject or reason has no category yet. */
+export const FALLBACK = "other";
 
 /** Everything that can be put in a category: the settings lists, and names that only old records still use. */
 export function categoryItems(set, settings, entries) {
   return [...new Set([...set.lists.flatMap((l) => settings[l]), ...entries.map((e) => e[set.field])].filter(Boolean))];
 }
 
-/** One row per category, in the fixed order, then what has no category yet (only when there is any). */
-export function categoryRows(set, map, teachers, instructors) {
-  const row = (c) => ({ ...c, teachers: 0, instructors: 0, total: 0, items: new Map() });
-  const rows = new Map(set.categories.map((c) => [c.id, row(c)]));
-  const unsorted = row({ id: UNSORTED, name: "עדיין לא שויך" });
-  for (const [kind, list] of [["teachers", teachers], ["instructors", instructors]]) {
-    for (const e of list) {
-      const r = rows.get(map[e[set.field]]) || unsorted;
-      const item = e[set.field] || "לא צוין";
-      r[kind] += hoursOf(e);
-      r.total += hoursOf(e);
-      r.items.set(item, (r.items.get(item) || 0) + hoursOf(e));
-    }
+/**
+ * Hours per month and category. `rows`: [{ id, label, hours: { category id: hours }, total }], oldest month first;
+ * `columns`: the categories with their total and what they are made of; `unsorted`: hours counted in FALLBACK
+ * only because their subject or reason has no category yet.
+ */
+export function categoryTable(set, map, entries) {
+  const columns = set.categories.map((c) => ({ ...c, total: 0, items: new Map() }));
+  const byId = new Map(columns.map((c) => [c.id, c]));
+  const rows = monthPresets(entries).slice(1).map(({ id, label }) => ({ id, label, hours: Object.fromEntries(columns.map((c) => [c.id, 0])), total: 0 }));
+  const byMonth = new Map(rows.map((r) => [r.id, r]));
+  let unsorted = 0;
+  for (const e of entries) {
+    const h = hoursOf(e);
+    const item = e[set.field] || "לא צוין";
+    const sorted = byId.get(map[e[set.field]]);
+    const column = sorted || byId.get(FALLBACK);
+    const row = byMonth.get(monthKey(e.date));
+    if (!sorted) unsorted += h;
+    column.total += h;
+    column.items.set(item, (column.items.get(item) || 0) + h);
+    row.hours[column.id] += h;
+    row.total += h;
   }
-  return [...rows.values(), ...(unsorted.items.size ? [unsorted] : [])]
-    .map((r) => ({ ...r, items: [...r.items].map(([name, hours]) => ({ name, hours })).sort((a, b) => b.hours - a.hours) }));
+  return {
+    rows,
+    unsorted,
+    total: columns.reduce((s, c) => s + c.total, 0),
+    columns: columns.map((c) => ({ ...c, items: [...c.items].map(([name, hours]) => ({ name, hours })).sort((a, b) => b.hours - a.hours) })),
+  };
 }

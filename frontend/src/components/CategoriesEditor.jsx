@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { searchKey } from "../lib/stats.js";
+import { FALLBACK } from "../lib/categories.js";
 
 /** Settings panel: puts each subject (or reason) in one category. `map` is { [item]: category id }. */
 export default function CategoriesEditor({ set, items, map, query, onChange }) {
@@ -57,6 +58,7 @@ export default function CategoriesEditor({ set, items, map, query, onChange }) {
 
         <div className="thc-cat-unsorted">
           <h4 className="thc-team-section">עדיין לא שויכו <span>{unsorted.length}</span></h4>
+          {unsorted.length > 0 && <span className="thc-muted">בינתיים נספרים ב"{set.categories.find((c) => c.id === FALLBACK).name}"</span>}
           {unsorted.length > 1 && (
             <button type="button" className="thc-ghost-btn" onClick={assignAll}>
               <Plus size={15} /> שיוך כל ה-{unsorted.length} ל{selected.name}
