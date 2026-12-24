@@ -338,7 +338,7 @@ export async function renamePerson(entriesKey, namesKey, teamKey, rawFrom, rawTo
 }
 
 /**
- * Renames a cancellation reason in both reason lists and in every record that uses it, in one transaction.
+ * Renames a cancellation reason in both reason lists, in its category and in every record that uses it, in one transaction.
  * Where a list or its records already have the new name next to the old one, it is refused: the two could not be told apart later.
  */
 export async function renameReason(rawFrom, rawTo) {
@@ -359,6 +359,11 @@ export async function renameReason(rawFrom, rawTo) {
     // Every locked key is written back, so a side that does not use the reason must be returned unchanged.
     const next = { "th-settings": { ...settings } };
     for (const [entriesKey] of sides) next[entriesKey] = list(current[entriesKey]);
+    const categories = settings.reasonCategories;
+    if (categories && typeof categories === "object" && Object.hasOwn(categories, from)) {
+      const { [from]: category, ...rest } = categories;
+      next["th-settings"].reasonCategories = { [to]: category, ...rest }; // A category `to` already has stays.
+    }
     for (const [entriesKey, listKey] of using) {
       next["th-settings"][listKey] = list(settings[listKey]).map((r) => (r === from ? to : r));
       next[entriesKey] = list(current[entriesKey]).map((e) => {

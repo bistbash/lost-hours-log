@@ -5,6 +5,13 @@ import { Info, X } from "lucide-react";
 /** What changed in each update, newest first. Written from the commits on GitHub. Add new updates at the top. */
 export const PATCH_NOTES = [
   {
+    date: "24/12/2026",
+    items: [
+      "בסיכום השנתי: סיכום השעות לפי קטגוריות, של מקצועות ושל סיבות ביטול, עם סה\"כ לכל השנה. לחיצה על קטגוריה מציגה ממה היא מורכבת.",
+      "בהגדרות: שיוך מקצועות וסיבות ביטול לקטגוריות.",
+    ],
+  },
+  {
     date: "22/12/2026",
     items: ["מצב לילה: כפתור הירח בכותרת מעביר את המערכת לצבעים כהים, וכפתור השמש מחזיר. הבחירה נשמרת בדפדפן."],
   },

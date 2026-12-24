@@ -630,3 +630,15 @@ html, body { margin: 0; background: #EEF2F7; }
 .thc-team-grades .thc-seg { flex-wrap: wrap; }
 .thc-team-grades .thc-seg button { min-width: 44px; }
 .thc-team-grade { font-family: 'Assistant', sans-serif; font-size: 17px; font-weight: 600; color: #E8821E; }
+
+/* Categories: assigning in the settings, and the report in the yearly summary */
+.thc-cat-unsorted { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 6px; }
+.thc-cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; align-items: start; }
+@media (max-width: 1000px) { .thc-cat-grid { grid-template-columns: minmax(0, 1fr); } }
+.thc-root .thc-cat-name { display: inline-flex; align-items: center; gap: 4px; }
+.thc-cat-name svg { transition: transform .15s; }
+.thc-cat-name[aria-expanded="true"] svg { transform: rotate(180deg); }
+.thc-cat-table tfoot td { padding: 10px; border-top: 2px solid var(--line); font-weight: 700; }
+.thc-cat-table .is-unsorted td:first-child, .thc-cat-table .is-unsorted .thc-link { color: var(--ink-soft); }
+.thc-cat-items ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; white-space: normal; }
+@media (max-width: 480px) { .thc-root .thc-cat-table th, .thc-root .thc-cat-table td { padding-inline: 5px; } }

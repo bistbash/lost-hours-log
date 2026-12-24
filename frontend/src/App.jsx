@@ -19,6 +19,9 @@ import OverviewTab from "./components/OverviewTab.jsx";
 import SubstituteNotes, { findSubstituteNotes } from "./components/SubstituteNotes.jsx";
 import TeamsEditor from "./components/TeamsEditor.jsx";
 import TeamsTab from "./components/TeamsTab.jsx";
+import CategoriesEditor from "./components/CategoriesEditor.jsx";
+import CategoryReport from "./components/CategoryReport.jsx";
+import { CATEGORY_SETS, categoryItems } from "./lib/categories.js";
 
 /* ------------------------------------------------------------------ */
 /*  Constants & helpers                                                */
@@ -70,6 +73,8 @@ const DEFAULT_SETTINGS = {
   grades: ["י", "יא", "יב"],
   teacherReasons: [],
   instructorReasons: [],
+  subjectCategories: {}, // { subject: category id }, see lib/categories.js
+  reasonCategories: {},
   parallels: ["1", "2", "3", "4", "5", "6", "7", "8"],
   holidays: [],
   alertThreshold: 15,
@@ -1141,7 +1146,9 @@ function SummaryTab({ teacherEntries, instructorEntries, settings, onPickPerson 
 
   return (
     <>
+    <CategoryReport teacherEntries={teacherEntries} instructorEntries={instructorEntries} settings={settings} />
     <div className="thc-card">
+      <h3>דירוג לפי שעות שאבדו</h3>
       <div className="thc-reports-toolbar">
         <div className="thc-seg">
           {[["teachers", "מורים"], ["instructors", "מדריכים"]].map(([v, l]) => (
@@ -1359,6 +1366,12 @@ function SettingsTab({ settings, onChange, onRenamePerson, onRenameReason, onMar
     [t.name, ...t.teachers, ...t.instructors].some((n) => searchKey(n).includes(k))
   )).length;
   const active = SETTINGS_LISTS.find((l) => l.id === activeId);
+  const activeSet = CATEGORY_SETS.find((s) => s.id === activeId);
+  const itemsOf = useMemo(() => {
+    const entries = [...teacherEntries, ...instructorEntries];
+    return Object.fromEntries(CATEGORY_SETS.map((s) => [s.id, categoryItems(s, settings, entries)]));
+  }, [settings, teacherEntries, instructorEntries]);
+  const setHits = (s, k = key) => itemsOf[s.id].filter((it) => searchKey(it).includes(k)).length;
   const noteRows = useMemo(() => findSubstituteNotes(teacherEntries, instructorEntries, settings), [teacherEntries, instructorEntries, settings]);
   const entriesOf = (kind) => (kind === "teachers" ? teacherEntries : instructorEntries);
   // People are renamed in their own list; a reason is renamed everywhere, for teachers and instructors together.
@@ -1376,7 +1389,7 @@ function SettingsTab({ settings, onChange, onRenamePerson, onRenameReason, onMar
   const search = (value) => {
     setQuery(value);
     const k = searchKey(value);
-    if (!k || (active && hits(active, k) > 0)) return;
+    if (!k || (active && hits(active, k) > 0) || (activeSet && setHits(activeSet, k) > 0)) return;
     const first = SETTINGS_LISTS.find((l) => hits(l, k) > 0); // Open the first list that has a match.
     if (first) setActiveId(first.id);
     else if (teamHits(k) > 0) setActiveId(TEAMS_ID);
@@ -1410,6 +1423,8 @@ function SettingsTab({ settings, onChange, onRenamePerson, onRenameReason, onMar
             {group === "אנשים" && menuItem(TEAMS_ID, "צוותים ומגמות", teamHits(), key !== "" && teamHits() === 0)}
           </div>
         ))}
+        <p className="thc-settings-group">קטגוריות לסיכום השנתי</p>
+        {CATEGORY_SETS.map((s) => menuItem(s.id, s.menuLabel, setHits(s), key !== "" && setHits(s) === 0))}
         <p className="thc-settings-group">כללי</p>
         {menuItem(THRESHOLD_ID, "סף התראה", null, key !== "")}
         {(noteRows.length > 0 || activeId === NOTES_ID) && menuItem(NOTES_ID, 'המרת הערות מ"מ', noteRows.length, key !== "")}
@@ -1432,6 +1447,22 @@ function SettingsTab({ settings, onChange, onRenamePerson, onRenameReason, onMar
               onChange={upd(active.id)}
               onRename={rename}
               countRecords={countRecords}
+            />
+          </>
+        ) : activeSet ? (
+          <>
+            <header className="thc-settings-head">
+              <h3>{activeSet.menuLabel}</h3>
+              <span>{itemsOf[activeSet.id].length} {activeSet.many}</span>
+            </header>
+            <p className="thc-settings-hint">בוחרים קטגוריה ולוחצים על {activeSet.one} מהרשימה כדי לשייך. לכל {activeSet.one} יש קטגוריה אחת, והסיכום השנתי מתעדכן לפי השיוך.</p>
+            <CategoriesEditor
+              key={activeSet.id}
+              set={activeSet}
+              items={itemsOf[activeSet.id]}
+              map={settings[activeSet.id]}
+              query={query}
+              onChange={upd(activeSet.id)}
             />
           </>
         ) : activeId === TEAMS_ID ? (
